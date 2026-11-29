@@ -24,7 +24,7 @@ export default function AppFaqSection({ faqs }: AppFaqSectionProps) {
 
   if (!faqs || !Array.isArray(faqs) || faqs.length === 0) return null;
 
-  const validFaqs = faqs.filter(f => f && f.question && f.answer);
+  const validFaqs = faqs.filter((f) => f && f.question && f.answer);
   if (validFaqs.length === 0) return null;
 
   const handleFaqClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -45,50 +45,64 @@ export default function AppFaqSection({ faqs }: AppFaqSectionProps) {
   };
 
   return (
-    <section aria-labelledby="faq-heading" className="mb-6 sm:mb-10 px-0 sm:px-4 md:px-6">
+    <section aria-labelledby="faq-heading" className="mb-6 sm:mb-10 px-0 sm:px-4 md:px-6 text-left">
       <div className="py-5 sm:py-7 border-t border-black/5 dark:border-white/5">
-        <div className="flex items-center justify-between mb-4 sm:mb-5">
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+        <div className="flex items-center justify-between gap-3 mb-3.5 sm:mb-4">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
               <HelpCircle className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <h2 id="faq-heading" className="text-lg sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">
+            <h2
+              id="faq-heading"
+              className="text-base xs:text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight truncate"
+            >
               Frequently Asked Questions
             </h2>
           </div>
-          <span className="text-[11px] sm:text-xs font-semibold text-zinc-500 dark:text-zinc-400 bg-black/5 dark:bg-white/5 px-2.5 py-0.5 rounded-full shrink-0">
-            {validFaqs.length} FAQs
+          <span className="text-[11px] sm:text-xs font-semibold text-zinc-500 dark:text-zinc-400 tabular-nums shrink-0">
+            {validFaqs.length} {validFaqs.length === 1 ? 'Question' : 'Questions'}
           </span>
         </div>
 
-        {/* Semantic HTML5 Accordion List (Zero JavaScript execution requirement for SEO) */}
-        <div onClick={handleFaqClick} className="space-y-2.5 sm:space-y-3.5">
-          {validFaqs.map((faq, idx) => (
-            <details
-              key={`faq-app-${idx}`}
-              className="group rounded-xl sm:rounded-2xl border transition-colors duration-200 overflow-hidden bg-slate-50/70 dark:bg-zinc-900/60 border-black/5 dark:border-white/5 open:bg-slate-50 open:dark:bg-zinc-900/90 open:border-blue-200 open:dark:border-blue-900/40 shadow-xs"
-              open
-            >
-              <summary className="list-none [&::-webkit-details-marker]:hidden w-full min-h-[46px] text-left p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 select-none">
-                <h3 className="text-[14px] sm:text-base font-bold text-zinc-900 dark:text-zinc-100 flex items-start gap-2.5">
-                  <span className="text-blue-600 dark:text-blue-400 font-extrabold shrink-0 select-none">Q.</span>
-                  <span className="leading-snug">{cleanFaqQuestion(faq.question)}</span>
-                </h3>
-                <div className="p-1 rounded-lg transition-transform duration-200 shrink-0 text-zinc-400 dark:text-zinc-500 group-open:rotate-180 group-open:text-blue-600 group-open:dark:text-blue-400 group-open:bg-blue-50 group-open:dark:bg-blue-900/30">
-                  <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5" />
-                </div>
-              </summary>
+        {/* Organized Semantic HTML5 Accordion List (All answers stay in raw DOM for SEO) */}
+        <div
+          onClick={handleFaqClick}
+          className="rounded-xl sm:rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/50 divide-y divide-zinc-200/70 dark:divide-zinc-800/80 overflow-hidden shadow-2xs"
+        >
+          {validFaqs.map((faq, idx) => {
+            const numLabel = String(idx + 1).padStart(2, '0');
+            return (
+              <details
+                key={`faq-app-${idx}`}
+                open={idx === 0}
+                className="group open:bg-zinc-50/60 dark:open:bg-zinc-900/80 transition-colors duration-200"
+              >
+                <summary className="list-none [&::-webkit-details-marker]:hidden w-full flex items-center justify-between gap-3 px-3.5 sm:px-5 py-3.5 sm:py-4 min-h-[50px] sm:min-h-[54px] text-left cursor-pointer select-none focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 hover:bg-zinc-50/80 dark:hover:bg-white/[0.02] transition-colors">
+                  <h3 className="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1 m-0">
+                    <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 group-open:bg-blue-50 dark:group-open:bg-blue-900/40 group-open:text-blue-600 dark:group-open:text-blue-400 text-[11px] font-bold tabular-nums shrink-0 mt-0.5 transition-colors">
+                      {numLabel}
+                    </span>
+                    <span className="text-[13.5px] xs:text-[14px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100 leading-snug break-words">
+                      {cleanFaqQuestion(faq.question)}
+                    </span>
+                  </h3>
+                  <span
+                    aria-hidden="true"
+                    className="w-7 h-7 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 flex items-center justify-center shrink-0 group-open:rotate-180 group-open:bg-blue-50 dark:group-open:bg-blue-900/40 group-open:text-blue-600 dark:group-open:text-blue-400 transition-transform duration-200"
+                  >
+                    <ChevronDown className="w-4 h-4" />
+                  </span>
+                </summary>
 
-              <div className="px-3.5 sm:px-4 pb-4 pt-1 border-t border-black/5 dark:border-white/5 text-[13.5px] sm:text-[15px] text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                <div className="pl-0 sm:pl-7 pt-2">
+                <div className="px-3.5 sm:px-5 pb-4 pt-1 sm:pl-[56px] text-[13.5px] sm:text-[15px] text-zinc-700 dark:text-zinc-300 leading-relaxed select-text">
                   <div
-                    className="rich-html-boundary prose prose-zinc dark:prose-invert prose-sm sm:prose-base max-w-none w-full break-words overflow-wrap-anywhere whitespace-normal text-[13.5px] sm:text-[15px]"
+                    className="rich-html-boundary open-page-body prose prose-zinc dark:prose-invert prose-sm sm:prose-base max-w-none w-full break-words whitespace-normal text-[13.5px] sm:text-[15px]"
                     dangerouslySetInnerHTML={{ __html: safeHtml(faq.answer) }}
                   />
                 </div>
-              </div>
-            </details>
-          ))}
+              </details>
+            );
+          })}
         </div>
       </div>
     </section>

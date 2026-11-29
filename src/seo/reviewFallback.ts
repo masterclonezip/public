@@ -128,6 +128,31 @@ export function getLocalFallbackReviewsForApp(appId: string, appSlug: string): S
       } catch (_) {}
     }
 
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      !process.env.CF_PAGES &&
+      !process.env.VERCEL &&
+      !catalogAppStats &&
+      sampleReviews.length === 0
+    ) {
+      try {
+        const previewSeedPath = path.join(process.cwd(), '.data/aistudioPreviewSeed.json');
+        if (fs.existsSync(previewSeedPath)) {
+          const seed = JSON.parse(fs.readFileSync(previewSeedPath, 'utf8'));
+          const pReviewsMap = seed?.previewReviews || {};
+          const pStatsMap = seed?.previewStats || {};
+          const pList = pReviewsMap[cleanSlug] || pReviewsMap[cleanId];
+          const pStat = pStatsMap[cleanSlug] || pStatsMap[cleanId];
+          if (Array.isArray(pList) && pList.length > 0) {
+            sampleReviews = pList.slice(0, 10);
+          }
+          if (pStat) {
+            catalogAppStats = pStat;
+          }
+        }
+      } catch (_) {}
+    }
+
     return {
       reviews: sampleReviews,
       stats: catalogAppStats

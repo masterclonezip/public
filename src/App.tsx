@@ -9,9 +9,9 @@ import AppPublic from './AppPublic';
 import { getAdminPath } from './lib/utils';
 import { lazyWithRetry } from './lib/lazyWithRetry';
 
-const AppAdmin = lazyWithRetry(() => import('./AppAdmin'));
+const AppAdmin = __ADMIN_ENABLED__ ? lazyWithRetry(() => import('./AppAdmin')) : null;
 
-export default function App() {
+function LocalDevProxyApp() {
   const adminPath = getAdminPath();
 
   const isDevelopmentPreview = typeof window !== 'undefined' && (
@@ -74,15 +74,7 @@ export default function App() {
         path === '/login' ||
         path.startsWith('/login/');
       if (!isOnAdminUrl) {
-        let hasSession = false;
-        try {
-          const raw = localStorage.getItem('__adm_session') || sessionStorage.getItem('__adm_session');
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            hasSession = Boolean(parsed?.idToken && (!parsed.expiresAt || parsed.expiresAt > Date.now()));
-          }
-        } catch (_) {}
-        window.history.replaceState(null, '', hasSession ? `/${adminPath}/dashboard` : `/${adminPath}/login`);
+        window.history.replaceState(null, '', `/${adminPath}/login`);
       }
     }
   }, [mode, adminPath]);
@@ -109,15 +101,7 @@ export default function App() {
           !path.startsWith('/masterworld') &&
           !path.startsWith('/login')
         ) {
-          let hasSession = false;
-          try {
-            const raw = localStorage.getItem('__adm_session') || sessionStorage.getItem('__adm_session');
-            if (raw) {
-              const parsed = JSON.parse(raw);
-              hasSession = Boolean(parsed?.idToken && (!parsed.expiresAt || parsed.expiresAt > Date.now()));
-            }
-          } catch (_) {}
-          window.history.pushState(null, '', hasSession ? `/${adminPath}/dashboard` : `/${adminPath}/login`);
+          window.history.pushState(null, '', `/${adminPath}/login`);
         }
       }
     }
@@ -175,7 +159,7 @@ export default function App() {
         </div>
       )}
 
-      {mode === 'admin' ? (
+      {mode === 'admin' && AppAdmin ? (
         <Suspense fallback={
           <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#090d16', color: '#fff' }}>
             <div style={{ textAlign: 'center' }}>
@@ -191,5 +175,12 @@ export default function App() {
       )}
     </>
   );
+}
+
+export default function App() {
+  if (!__ADMIN_ENABLED__) {
+    return <AppPublic />;
+  }
+  return <LocalDevProxyApp />;
 }
 

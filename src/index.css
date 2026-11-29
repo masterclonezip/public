@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *), @media (prefers-color-scheme: dark));
+@custom-variant dark (&:where(.dark, .dark *));
 @source not "../api";
 @source not "../dist";
 @source not "../public";
@@ -7,11 +7,23 @@
 @source not "./server";
 @source not "../functions";
 @source not "./lib/*.json";
+@source not "../docs";
+@source not "../.github";
+@source not "../*.md";
+@source not "../server.ts";
+@source not "../vite.config.ts";
+@source not "../package.json";
+@source not "../package-lock.json";
+@source not "../metadata.json";
+@source not "../vercel.json";
+@source not "../firebase.json";
+@source not "../tsconfig.json";
 @plugin "@tailwindcss/typography";
 
 @theme {
   --breakpoint-xxs: 340px;
   --breakpoint-xs: 380px;
+  --breakpoint-ml: 420px;
 }
 
 :root {
@@ -103,7 +115,7 @@ body {
   }
 }
 
-button:active:not(:disabled), .will-scale:active {
+.will-scale:active {
   transform: scale(0.98);
   transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -201,21 +213,26 @@ button:active:not(:disabled), .will-scale:active {
   transform: none;
 }
 
-/* Native momentum scrolling for horizontal scroll containers without breaking fixed/sticky positioning */
+/* Native momentum scrolling for horizontal & vertical scroll containers without breaking fixed/sticky positioning */
+.overflow-x-auto,
+.overflow-y-auto,
+.overflow-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
 .overflow-x-auto {
-  -webkit-overflow-scrolling: touch !important;
   overscroll-behavior-x: contain;
 }
 
 @keyframes marquee {
   0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-100%, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
 .animate-marquee {
-  display: inline-block;
-  animation: marquee 25s linear infinite;
-  /* will-change removed for perf */
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
 }
 
 .search-input-premium {
@@ -485,16 +502,24 @@ button:active:not(:disabled), .will-scale:active {
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
   }
 
   body {
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: auto;
   }
 
   a {
     color: inherit;
     text-decoration: inherit;
+  }
+
+  details > summary {
+    list-style: none;
+  }
+
+  details > summary::-webkit-details-marker {
+    display: none;
   }
 }
 
@@ -502,19 +527,8 @@ button:active:not(:disabled), .will-scale:active {
 .gpu-accelerated {
   transform: translate3d(0, 0, 0);
   -webkit-transform: translate3d(0, 0, 0);
-  /* will-change removed for perf */
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-}
-
-/* Optimization for horizontal scrolling lists */
-.overflow-x-auto, .flex-none {
-  -webkit-overflow-scrolling: touch;
-}
-
-/* Hardware acceleration for scrolling without memory thrashing */
-.overflow-y-auto, .overflow-x-auto {
-  -webkit-overflow-scrolling: touch;
 }
 
 /* Lightweight layout containment for smooth 60fps list scrolling without height-estimation jump */
@@ -524,14 +538,7 @@ button:active:not(:disabled), .will-scale:active {
 
 /* Smartphone GPU & Performance Optimizations - Buttery Smooth Touch Physics */
 @media (max-width: 768px) {
-  /* Lightweight glass navigation for smooth mobile performance */
-  .glass-nav {
-    background: var(--card-bg) !important;
-    border-bottom: 1px solid var(--glass-border);
-  }
-
-  /* Tactile press physics for interactive buttons only — never shrink cards/links while dragging to scroll */
-  button:active:not(:disabled), .will-scale:active {
+  .will-scale:active {
     transform: scale3d(0.97, 0.97, 1) translate3d(0, 0, 0);
     opacity: 0.92;
     transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.12s ease;
@@ -876,24 +883,10 @@ button, a, .glass-panel, .sticky, .fixed, .premium-action-btn {
   }
 }
 
-/* Light tap feedback for buttons only, never interfering with touch drags or link scrolls */
-a, button, input, select, textarea {
+/* Eliminate 300ms tap delay natively without interfering with touch drags or scrolls */
+a, button, input, select, textarea, summary {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-}
-
-button:active {
-  opacity: 0.88;
-}
-
-/* Enable smooth scrolling in all scrollable containers */
-.overflow-y-auto, .overflow-x-auto, .overflow-auto {
-  -webkit-overflow-scrolling: touch !important;
-}
-
-/* Ensure native scroll momentum on Android & iOS without resistance */
-body {
-  overscroll-behavior-y: auto;
 }
 
 /* ====== COMPACT SMARTPHONE (WIDTH <= 380px) INDUSTRIAL ACCESSIBILITY & SCALING ====== */
@@ -917,17 +910,6 @@ body {
   }
 }
 
-/* Native touch scrolling on mobile without spawning excessive GPU layers */
-@media (max-width: 768px) {
-  .overflow-x-auto,
-  .overflow-y-auto {
-    -webkit-overflow-scrolling: touch !important;
-  }
-  .overflow-x-auto {
-    overscroll-behavior-x: contain;
-  }
-}
-
 /* ─────────────────────────────────────────────────────────────────────────
    UNIVERSAL RICH HTML BOUNDARY & TYPOGRAPHY SYSTEM (.rich-html-boundary, .prose, .markdown-body)
    Supports embedded SVGs, external/internal SEO links, Cloudinary images,
@@ -938,7 +920,7 @@ body {
 .markdown-body {
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   word-wrap: break-word;
   overflow-wrap: break-word;
   line-height: 1.7;

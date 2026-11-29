@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import YouTubePlayer from './YouTubePlayer';
 import { AppConfig } from '../../types';
-import { getOptimizedImageUrl } from '../../seo/utils';
+import { getOptimizedImageUrl, getOptimizedImageSrcSet } from '../../seo/utils';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface AppScreenshotsProps {
@@ -91,7 +91,7 @@ export default function AppScreenshots({ app }: AppScreenshotsProps) {
   return (
     <div className="w-full mb-6">
       {/* Inline Gallery */}
-      <div className="flex overflow-x-auto hide-scrollbar gap-3 px-2.5 sm:px-4 md:px-6 pb-3 snap-x items-center -mx-2.5 sm:mx-0">
+      <div className="flex overflow-x-auto hide-scrollbar gap-2.5 xs:gap-3 ml:gap-3.5 sm:gap-4 px-2.5 xs:px-3 ml:px-4 sm:px-4 md:px-6 pb-3 snap-x items-center -mx-2.5 xs:-mx-3 ml:-mx-4 sm:mx-0">
         {app.video_url && (
           <YouTubePlayer videoUrl={app.video_url} />
         )}
@@ -101,14 +101,16 @@ export default function AppScreenshots({ app }: AppScreenshotsProps) {
               type="button"
               key={`screenshot-${i}`} 
               onClick={() => openLightbox(i)}
-              className="flex-none w-[150px] sm:w-[220px] aspect-[9/16] rounded-xl overflow-hidden snap-center bg-zinc-100 dark:bg-zinc-800 shadow-sm border border-black/5 dark:border-white/10 active:scale-95 transition-transform cursor-pointer"
+              className="flex-none w-[144px] xxs:w-[156px] xs:w-[172px] ml:w-[188px] sm:w-[216px] md:w-[236px] lg:w-[248px] aspect-[9/16] rounded-xl ml:rounded-[14px] sm:rounded-2xl overflow-hidden snap-center bg-zinc-100 dark:bg-zinc-800 shadow-sm border border-black/[0.08] dark:border-white/[0.12] active:scale-95 transition-transform cursor-pointer"
               aria-label={`View screenshot ${i + 1} fullscreen`}
             >
               <img 
-                src={getOptimizedImageUrl(imgUrl, 400)} 
+                src={getOptimizedImageUrl(imgUrl, 480)} 
+                srcSet={getOptimizedImageSrcSet(imgUrl, [320, 480, 640]) || undefined}
+                sizes="(max-width: 379px) 156px, (max-width: 419px) 172px, (max-width: 639px) 188px, (max-width: 1023px) 236px, 248px"
                 alt={`${app.name} screenshot ${i + 1} - gameplay preview`} 
-                width={150}
-                height={267}
+                width={248}
+                height={441}
                 loading="lazy" 
                 decoding="async"
                 onError={() => markImageFailed(i)}

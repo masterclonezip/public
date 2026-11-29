@@ -151,7 +151,7 @@ async function doFetchStoreData() {
     mergedSettings.banners = rawLiveSettings.banners || rawStaticSettings.banners || [];
   }
 
-  const data = {
+  let data: any = {
     apps: Array.isArray(liveData?.apps)
       ? liveData.apps
       : (freshStatic.apps || freshStatic.mockApps || []),
@@ -169,7 +169,49 @@ async function doFetchStoreData() {
     fromFirestore: Boolean(liveData?.fromFirestore),
     newsFromFirestore: Boolean(liveData?.newsFromFirestore)
   };
-  
+
+  // AI Studio local test-mode preview seed (gitignored under .data/, never loaded in production/CI/prerender)
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    !process.env.CF_PAGES &&
+    !process.env.VERCEL &&
+    data.apps.length === 0 &&
+    !data.fromFirestore
+  ) {
+    try {
+      const previewSeedPath = path.join(process.cwd(), '.data/aistudioPreviewSeed.json');
+      if (fs.existsSync(previewSeedPath)) {
+        const seed = JSON.parse(fs.readFileSync(previewSeedPath, 'utf8'));
+        if (seed && Array.isArray(seed.apps) && seed.apps.length > 0) {
+          const seedSettings = { ...(seed.settings || {}), ...mergedSettings };
+          // Keep non-empty seed fields where mergedSettings has blank defaults
+          for (const [k, v] of Object.entries(seed.settings || {})) {
+            const cur = (seedSettings as any)[k];
+            const isCurEmpty =
+              cur === undefined ||
+              cur === null ||
+              (typeof cur === 'string' && cur.trim() === '') ||
+              (Array.isArray(cur) && cur.length === 0);
+            if (isCurEmpty && v !== undefined && v !== null) {
+              (seedSettings as any)[k] = v;
+            }
+          }
+          data = {
+            ...data,
+            apps: seed.apps,
+            allApps: seed.apps,
+            settings: seedSettings,
+            news: Array.isArray(seed.news) ? seed.news : [],
+            allNews: Array.isArray(seed.news) ? seed.news : [],
+            videos: Array.isArray(seed.videos) ? seed.videos : [],
+            developers: Array.isArray(seedSettings.developers) ? seedSettings.developers : [],
+            _isAiStudioPreviewSeed: true
+          };
+        }
+      }
+    } catch (_) {}
+  }
+
   cachedData = data;
   lastFetchTime = now;
   return data;

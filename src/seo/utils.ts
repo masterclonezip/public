@@ -369,6 +369,18 @@ export function getOptimizedImageUrl(url?: string, width = 160): string {
   return url;
 }
 
+export function getOptimizedImageSrcSet(url?: string, widths: number[] = []): string {
+  if (!url || !widths.length) return '';
+  const supportsResize =
+    (url.includes('res.cloudinary.com') && url.includes('/upload/')) ||
+    url.includes('images.unsplash.com');
+  if (!supportsResize) return '';
+  return widths
+    .filter((w) => Number.isFinite(w) && w > 0)
+    .map((w) => `${getOptimizedImageUrl(url, w)} ${w}w`)
+    .join(', ');
+}
+
 /**
  * Synthesizes a natural, mathematically balanced 5-star distribution
  * matching the target average rating and total ratings count.

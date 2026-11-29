@@ -289,7 +289,6 @@ Allow: /api/v1/public/
 Disallow: /api/
 Disallow: /admin/
 Disallow: /login/
-Disallow: /masterworld/
 Disallow: /moreinfo/
 Disallow: /moreinfo/*
 Disallow: /safety
@@ -306,7 +305,6 @@ Allow: /api/v1/public/
 Disallow: /api/
 Disallow: /admin/
 Disallow: /login/
-Disallow: /masterworld/
 Disallow: /moreinfo/
 Disallow: /moreinfo/*
 Disallow: /safety

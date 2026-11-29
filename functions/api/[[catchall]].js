@@ -11,6 +11,13 @@ import {
   isValidTurnstileSiteKey,
 } from '../../src/server/services/linkService';
 import staticData from '../../src/lib/staticData.json';
+import { AdminLockoutStore } from '../../src/server/security/adminLockout';
+
+const EDGE_SESSION_COOKIE = '__adm_sid';
+const EDGE_SESSION_LIFETIME_MS = 55 * 60 * 1000;
+const EDGE_SESSION_LIFETIME_SEC = 3300;
+const edgeLockoutStore = new AdminLockoutStore();
+const edgeRevokedTokens = new Map();
 
 async function sha256Hex(str) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
@@ -74,32 +81,160 @@ function parseAdminConfig(env) {
     ''
   ).toLowerCase().trim();
 
-  const configuredPassword = (
-    env?.ADMIN_PASSWORD ||
-    env?.VITE_ADMIN_PASSWORD ||
-    ''
-  ).trim();
+  // Never read passwords from VITE_* client-bundled environment variables
+  const configuredPassword = String(env?.ADMIN_PASSWORD || '').trim();
+  const configuredPasswordHash = String(env?.ADMIN_PASSWORD_HASH || '').trim();
 
-  return { configuredEmail, configuredPassword };
+  return { configuredEmail, configuredPassword, configuredPasswordHash };
 }
 
-async function getAdminSessionSecret(env, configuredPassword) {
+async function getAdminSessionSecret(env, configuredPassword, configuredPasswordHash) {
   return (
+    env?.ADMIN_JWT_SECRET ||
     env?.JWT_SECRET ||
     env?.ADMIN_SESSION_SECRET ||
     env?.SESSION_SECRET ||
     (configuredPassword
-      ? await sha256Hex(configuredPassword + '_salt_admin')
+      ? await sha256Hex(`${configuredPassword}:adm_jwt_v2`)
+      : configuredPasswordHash
+      ? await sha256Hex(`${configuredPasswordHash}:adm_jwt_v2`)
       : getEphemeralEdgeSessionSecret())
   );
 }
 
+function generateRandomHex(bytesLen) {
+  return Array.from(crypto.getRandomValues(new Uint8Array(bytesLen)))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function revokeEdgeToken(id, expiresAt, graceMs = 0) {
+  if (!id) return;
+  const now = Date.now();
+  edgeRevokedTokens.set(id, {
+    expiresAt: Math.max(Number(expiresAt) || 0, now + 60000),
+    effectiveAt: now + graceMs,
+  });
+  if (edgeRevokedTokens.size > 500) {
+    for (const [k, v] of edgeRevokedTokens.entries()) {
+      if (v.expiresAt <= now) edgeRevokedTokens.delete(k);
+    }
+  }
+}
+
+function isEdgeTokenRevoked(id) {
+  if (!id) return false;
+  const entry = edgeRevokedTokens.get(id);
+  if (!entry) return false;
+  const now = Date.now();
+  if (entry.expiresAt <= now) {
+    edgeRevokedTokens.delete(id);
+    return false;
+  }
+  return now >= entry.effectiveAt;
+}
+
+function parseEdgeCookie(cookieHeader, name) {
+  if (!cookieHeader) return '';
+  const pairs = String(cookieHeader).split(';');
+  for (const pair of pairs) {
+    const idx = pair.indexOf('=');
+    if (idx === -1) continue;
+    if (pair.slice(0, idx).trim() === name) {
+      try {
+        return decodeURIComponent(pair.slice(idx + 1).trim());
+      } catch (_) {
+        return pair.slice(idx + 1).trim();
+      }
+    }
+  }
+  return '';
+}
+
+function extractEdgeAdminToken(headers, body, allowBody = false) {
+  const authHeader = headers['authorization'] || '';
+  const bearer = authHeader.replace(/^Bearer\s+/i, '').trim();
+  if (bearer && bearer !== 'undefined' && bearer !== 'null') {
+    return { token: bearer, source: 'bearer' };
+  }
+  const cookieVal = parseEdgeCookie(headers['cookie'], EDGE_SESSION_COOKIE).trim();
+  if (cookieVal) {
+    return { token: cookieVal, source: 'cookie' };
+  }
+  if (allowBody) {
+    const bodyToken = String(body?.idToken || body?.token || '').trim();
+    if (bodyToken) return { token: bodyToken, source: 'body' };
+  }
+  return { token: '', source: 'none' };
+}
+
+function buildEdgeSessionCookie(token, isHttps) {
+  const parts = [
+    `${EDGE_SESSION_COOKIE}=${encodeURIComponent(token)}`,
+    'Path=/',
+    `Max-Age=${EDGE_SESSION_LIFETIME_SEC}`,
+    'HttpOnly',
+  ];
+  if (isHttps) {
+    parts.push('Secure', 'SameSite=None', 'Partitioned');
+  } else {
+    parts.push('SameSite=Lax');
+  }
+  return parts.join('; ');
+}
+
+function buildEdgeClearCookie(isHttps) {
+  const parts = [
+    `${EDGE_SESSION_COOKIE}=`,
+    'Path=/',
+    'Max-Age=0',
+    'Expires=Thu, 01 Jan 1970 00:00:00 GMT',
+    'HttpOnly',
+  ];
+  if (isHttps) {
+    parts.push('Secure', 'SameSite=None', 'Partitioned');
+  } else {
+    parts.push('SameSite=Lax');
+  }
+  return parts.join('; ');
+}
+
+function isSameOriginEdgeMutation(headers, url) {
+  const expectedHost = String(headers['x-forwarded-host'] || headers['host'] || url.hostname || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase()
+    .split(':')[0];
+  if (!expectedHost) return false;
+
+  const originHeader = String(headers['origin'] || '').trim();
+  if (originHeader) {
+    try {
+      return new URL(originHeader).hostname.toLowerCase() === expectedHost;
+    } catch (_) {
+      return false;
+    }
+  }
+  const refererHeader = String(headers['referer'] || '').trim();
+  if (refererHeader) {
+    try {
+      return new URL(refererHeader).hostname.toLowerCase() === expectedHost;
+    } catch (_) {
+      return false;
+    }
+  }
+  return false;
+}
+
 async function generateAdminToken(email, sessionSecret) {
+  const now = Date.now();
+  const expiresAt = now + EDGE_SESSION_LIFETIME_MS;
   const payload = {
-    email,
+    email: String(email).toLowerCase().trim(),
     role: 'admin',
-    iat: Date.now(),
-    exp: Date.now() + 55 * 60 * 1000,
+    jti: generateRandomHex(16),
+    iat: now,
+    exp: expiresAt,
   };
   const payloadJson = JSON.stringify(payload);
   const payloadB64 = btoa(unescape(encodeURIComponent(payloadJson)))
@@ -107,14 +242,35 @@ async function generateAdminToken(email, sessionSecret) {
     .replace(/\//g, '_')
     .replace(/=+$/, '');
   const signature = await hmacSign(sessionSecret, payloadB64);
-  return `adm_v1.${payloadB64}.${signature}`;
+  return { token: `adm_v1.${payloadB64}.${signature}`, expiresAt };
+}
+
+function parseEdgeTokenMeta(token) {
+  try {
+    const raw = String(token || '').replace(/^Bearer\s+/i, '').trim();
+    if (!raw.startsWith('adm_v1.')) return {};
+    const parts = raw.split('.');
+    if (parts.length !== 3) return {};
+    const binary = atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'));
+    const payload = JSON.parse(decodeURIComponent(escape(binary)));
+    return {
+      jti: typeof payload?.jti === 'string' ? payload.jti : '',
+      exp: Number(payload?.exp || 0),
+    };
+  } catch (_) {
+    return {};
+  }
 }
 
 async function verifyEdgeFirebaseIdToken(idToken, env, configuredEmail) {
   const firebaseApiKey = String(env?.FIREBASE_API_KEY || env?.VITE_FIREBASE_API_KEY || '')
     .replace(/^["']|["']$/g, '')
     .trim();
-  if (!firebaseApiKey || !idToken || idToken.split('.').length !== 3) {
+  if (!firebaseApiKey || !configuredEmail || !idToken || idToken.split('.').length !== 3) {
+    return { valid: false };
+  }
+  const tokenHash = await sha256Hex(idToken);
+  if (isEdgeTokenRevoked(`fb:${tokenHash}`)) {
     return { valid: false };
   }
   try {
@@ -133,7 +289,7 @@ async function verifyEdgeFirebaseIdToken(idToken, env, configuredEmail) {
     if (!verifiedEmail || user?.disabled === true) {
       return { valid: false };
     }
-    if (!configuredEmail || constantTimeEqual(verifiedEmail, configuredEmail)) {
+    if (constantTimeEqual(verifiedEmail, configuredEmail)) {
       return { valid: true, email: verifiedEmail };
     }
   } catch (_) {}
@@ -141,7 +297,7 @@ async function verifyEdgeFirebaseIdToken(idToken, env, configuredEmail) {
 }
 
 async function verifyAdminToken(token, sessionSecret, configuredEmail, env) {
-  if (!token) return { valid: false };
+  if (!token || !configuredEmail) return { valid: false };
   try {
     const raw = token.startsWith('Bearer ') ? token.slice(7).trim() : token.trim();
     if (!raw) return { valid: false };
@@ -155,10 +311,19 @@ async function verifyAdminToken(token, sessionSecret, configuredEmail, env) {
           const binary = atob(payloadB64.replace(/-/g, '+').replace(/_/g, '/'));
           const payload = JSON.parse(decodeURIComponent(escape(binary)));
           const payloadEmail = String(payload?.email || '').toLowerCase().trim();
-          if (payload && Number(payload.exp) > Date.now() && payload.role === 'admin' && payloadEmail) {
-            if (!configuredEmail || constantTimeEqual(payloadEmail, configuredEmail)) {
-              return { valid: true, email: payloadEmail };
-            }
+          const payloadJti = typeof payload?.jti === 'string' ? payload.jti : '';
+          const payloadExp = Number(payload?.exp || 0);
+          if (payloadJti && isEdgeTokenRevoked(`jti:${payloadJti}`)) {
+            return { valid: false };
+          }
+          if (
+            payload &&
+            payloadExp > Date.now() &&
+            payload.role === 'admin' &&
+            payloadEmail &&
+            constantTimeEqual(payloadEmail, configuredEmail)
+          ) {
+            return { valid: true, email: payloadEmail, jti: payloadJti, exp: payloadExp };
           }
         }
       }
@@ -167,27 +332,6 @@ async function verifyAdminToken(token, sessionSecret, configuredEmail, env) {
 
     if (raw.startsWith('eyJ')) {
       return await verifyEdgeFirebaseIdToken(raw, env, configuredEmail);
-    }
-
-    if (raw.startsWith('U2FsdGVkX1')) {
-      const configuredAes = String(env?.AES_SECRET || env?.VITE_AES_SECRET || env?.VAULT_SECRET_KEY || '').trim();
-      if (!configuredAes) return { valid: false };
-      const decrypted = safeDecrypt(raw, configuredAes);
-      if (decrypted && decrypted.startsWith('{')) {
-        const payload = JSON.parse(decrypted);
-        const payloadEmail = String(payload?.email || '').toLowerCase().trim();
-        if (
-          payload &&
-          Number(payload.exp) > Date.now() &&
-          (payload.role === 'admin' || payload.admin === true) &&
-          payloadEmail
-        ) {
-          if (!configuredEmail || constantTimeEqual(payloadEmail, configuredEmail)) {
-            return { valid: true, email: payloadEmail };
-          }
-        }
-      }
-      return { valid: false };
     }
   } catch (_) {}
   return { valid: false };
@@ -279,7 +423,29 @@ export async function onRequest(context) {
     return new Response(out.body, { status: out.status, headers: out.headers });
   }
 
-  // 2. Admin Authentication - Login (/api/v1/admin/login & /api/v1/admin/auth/login)
+  const isHttps = url.protocol === 'https:' || String(headers['x-forwarded-proto'] || '').toLowerCase().includes('https');
+
+  // 2a. Admin Authentication - Lockout Status (/api/v1/admin/auth/status)
+  if (url.pathname === '/api/v1/admin/auth/status') {
+    const status = edgeLockoutStore.check(ctx.ip);
+    return new Response(
+      JSON.stringify({
+        locked: status.locked,
+        retryAfterSeconds: status.retryAfterSeconds,
+        lockoutUntil: status.lockedUntil,
+        setupRequired: false,
+      }),
+      {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+        },
+      }
+    );
+  }
+
+  // 2b. Admin Authentication - Login (/api/v1/admin/login & /api/v1/admin/auth/login)
   if (url.pathname === '/api/v1/admin/login' || url.pathname === '/api/v1/admin/auth/login') {
     if (request.method !== 'POST') {
       return new Response(JSON.stringify({ ok: false, error: 'Method Not Allowed' }), {
@@ -290,77 +456,112 @@ export async function onRequest(context) {
 
     let body = {};
     try { body = JSON.parse(rawBody || '{}'); } catch (_) {}
-    const { email, password } = body;
-    const { configuredEmail, configuredPassword } = parseAdminConfig(env);
-    const sessionSecret = await getAdminSessionSecret(env, configuredPassword);
+    const normalizedEmail = String(body?.email || '').toLowerCase().trim();
+    const inputPass = String(body?.password || '').trim();
 
-    if (!email || !password) {
+    const preLock = edgeLockoutStore.check(ctx.ip, normalizedEmail || undefined);
+    if (preLock.locked) {
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          locked: true,
+          retryAfterSeconds: preLock.retryAfterSeconds,
+          lockoutUntil: preLock.lockedUntil,
+          error: 'Too many failed attempts. Please wait before trying again.',
+        }),
+        {
+          status: 429,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store, no-cache, must-revalidate',
+            'Retry-After': String(preLock.retryAfterSeconds),
+          },
+        }
+      );
+    }
+
+    if (!normalizedEmail || !inputPass) {
       return new Response(JSON.stringify({ ok: false, error: 'Email and password are required.' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json; charset=utf-8' },
       });
     }
 
-    const normalizedEmail = String(email).toLowerCase().trim();
-    const inputPass = String(password).trim();
-
-    if (!configuredEmail) {
-      return new Response(JSON.stringify({
-        ok: false,
-        error: 'ADMIN_EMAIL is not configured in Cloudflare environment variables.',
-      }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    const { configuredEmail, configuredPassword, configuredPasswordHash } = parseAdminConfig(env);
+    if (!configuredEmail || (!configuredPassword && !configuredPasswordHash)) {
+      return new Response(JSON.stringify({ ok: false, error: 'Authentication service is not configured.' }), {
+        status: 503,
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store, private' },
       });
     }
 
-    if (!configuredPassword) {
-      return new Response(JSON.stringify({
-        ok: false,
-        error: 'ADMIN_PASSWORD is not configured in Cloudflare environment variables.',
-      }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      });
-    }
-
-    if (!constantTimeEqual(normalizedEmail, configuredEmail)) {
-      return new Response(JSON.stringify({ ok: false, error: 'Invalid administrator email address.' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      });
-    }
-
+    const sessionSecret = await getAdminSessionSecret(env, configuredPassword, configuredPasswordHash);
+    const emailMatches = constantTimeEqual(normalizedEmail, configuredEmail);
     const inputHash = await sha256Hex(inputPass);
-    const configuredPassHash = await sha256Hex(configuredPassword);
-    const isDirectMatch = constantTimeEqual(inputHash, configuredPassHash);
-    const isHashMatch = constantTimeEqual(inputHash, configuredPassword.toLowerCase());
 
-    if (!isDirectMatch && !isHashMatch) {
-      return new Response(JSON.stringify({ ok: false, error: 'Incorrect administrator password.' }), {
+    let passwordMatches = false;
+    if (configuredPassword) {
+      const configuredPassHash = await sha256Hex(configuredPassword);
+      const isDirectMatch = constantTimeEqual(inputHash, configuredPassHash);
+      const isShaMatch =
+        /^[0-9a-f]{64}$/i.test(configuredPassword) &&
+        constantTimeEqual(inputHash, configuredPassword.toLowerCase());
+      if (isDirectMatch || isShaMatch) passwordMatches = true;
+    }
+    if (configuredPasswordHash && constantTimeEqual(inputHash, configuredPasswordHash.toLowerCase())) {
+      passwordMatches = true;
+    }
+
+    if (!emailMatches || !passwordMatches) {
+      const postLock = edgeLockoutStore.recordFailure(ctx.ip, normalizedEmail);
+      if (postLock.locked) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            locked: true,
+            retryAfterSeconds: postLock.retryAfterSeconds,
+            lockoutUntil: postLock.lockedUntil,
+            error: 'Too many failed attempts. Please wait before trying again.',
+          }),
+          {
+            status: 429,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'no-store, no-cache, must-revalidate',
+              'Retry-After': String(postLock.retryAfterSeconds),
+            },
+          }
+        );
+      }
+      return new Response(JSON.stringify({ ok: false, locked: false, error: 'Invalid credentials.' }), {
         status: 401,
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store, private' },
       });
     }
 
-    const token = await generateAdminToken(normalizedEmail, sessionSecret);
-    return new Response(JSON.stringify({
-      ok: true,
-      success: true,
-      token,
-      session: {
-        idToken: token,
-        refreshToken: 'SERVER_SESSION',
-        email: normalizedEmail,
-        expiresAt: Date.now() + 55 * 60 * 1000,
-      },
-    }), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store, no-cache, must-revalidate',
-      },
-    });
+    edgeLockoutStore.recordSuccess(ctx.ip, normalizedEmail);
+    const { token, expiresAt } = await generateAdminToken(configuredEmail, sessionSecret);
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        success: true,
+        token,
+        session: {
+          idToken: token,
+          refreshToken: 'SERVER_SESSION',
+          email: configuredEmail,
+          expiresAt,
+        },
+      }),
+      {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+          'Set-Cookie': buildEdgeSessionCookie(token, isHttps),
+        },
+      }
+    );
   }
 
   // 3. Admin Authentication - Session Verification
@@ -372,26 +573,29 @@ export async function onRequest(context) {
   ) {
     let body = {};
     try { body = JSON.parse(rawBody || '{}'); } catch (_) {}
-    const authHeader = headers['authorization'] || '';
-    const token = authHeader.replace(/^Bearer\s+/i, '') || body?.idToken || body?.token;
-    const { configuredEmail, configuredPassword } = parseAdminConfig(env);
-    const sessionSecret = await getAdminSessionSecret(env, configuredPassword);
-    const { valid, email } = await verifyAdminToken(token, sessionSecret, configuredEmail, env);
+    const { token } = extractEdgeAdminToken(headers, body, true);
+    const { configuredEmail, configuredPassword, configuredPasswordHash } = parseAdminConfig(env);
+    const sessionSecret = await getAdminSessionSecret(env, configuredPassword, configuredPasswordHash);
+    const verified = await verifyAdminToken(token, sessionSecret, configuredEmail, env);
 
-    if (valid) {
-      return new Response(JSON.stringify({
-        authorized: true,
-        valid: true,
-        authenticated: true,
-        role: 'admin',
-        email,
-      }), {
-        status: 200,
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Cache-Control': 'no-store, no-cache, must-revalidate',
-        },
-      });
+    if (verified.valid) {
+      return new Response(
+        JSON.stringify({
+          authorized: true,
+          valid: true,
+          authenticated: true,
+          role: 'admin',
+          email: verified.email,
+          expiresAt: verified.exp || Date.now() + EDGE_SESSION_LIFETIME_MS,
+        }),
+        {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store, no-cache, must-revalidate',
+          },
+        }
+      );
     }
 
     return new Response(JSON.stringify({ authorized: false, valid: false, error: 'Unauthorized session.' }), {
@@ -408,15 +612,56 @@ export async function onRequest(context) {
         headers: { 'Content-Type': 'application/json; charset=utf-8' },
       });
     }
+    const preLock = edgeLockoutStore.check(ctx.ip);
+    if (preLock.locked) {
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          locked: true,
+          retryAfterSeconds: preLock.retryAfterSeconds,
+          lockoutUntil: preLock.lockedUntil,
+          error: 'Too many failed attempts. Please wait before trying again.',
+        }),
+        {
+          status: 429,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store, no-cache, must-revalidate',
+            'Retry-After': String(preLock.retryAfterSeconds),
+          },
+        }
+      );
+    }
+
     let body = {};
     try { body = JSON.parse(rawBody || '{}'); } catch (_) {}
     const authHeader = headers['authorization'] || '';
     const idToken = String(body?.idToken || authHeader.replace(/^Bearer\s+/i, '') || '').trim();
-    const { configuredEmail, configuredPassword } = parseAdminConfig(env);
-    const sessionSecret = await getAdminSessionSecret(env, configuredPassword);
+    const { configuredEmail, configuredPassword, configuredPasswordHash } = parseAdminConfig(env);
+    const sessionSecret = await getAdminSessionSecret(env, configuredPassword, configuredPasswordHash);
 
     if (!configuredEmail || !idToken) {
-      return new Response(JSON.stringify({ ok: false, error: 'A verified Google sign-in token is required.' }), {
+      const postLock = edgeLockoutStore.recordFailure(ctx.ip);
+      if (postLock.locked) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            locked: true,
+            retryAfterSeconds: postLock.retryAfterSeconds,
+            lockoutUntil: postLock.lockedUntil,
+            error: 'Too many failed attempts. Please wait before trying again.',
+          }),
+          {
+            status: 429,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'no-store, no-cache, must-revalidate',
+              'Retry-After': String(postLock.retryAfterSeconds),
+            },
+          }
+        );
+      }
+      return new Response(JSON.stringify({ ok: false, locked: false, error: 'Invalid credentials.' }), {
         status: 401,
         headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store, private' },
       });
@@ -424,21 +669,40 @@ export async function onRequest(context) {
 
     const verified = await verifyEdgeFirebaseIdToken(idToken, env, configuredEmail);
     if (!verified.valid || !verified.email || !constantTimeEqual(verified.email, configuredEmail)) {
-      return new Response(
-        JSON.stringify({ ok: false, error: 'Access denied: Google account could not be verified as administrator.' }),
-        {
-          status: 401,
-          headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store, private' },
-        }
-      );
+      const postLock = edgeLockoutStore.recordFailure(ctx.ip, verified.email);
+      if (postLock.locked) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            locked: true,
+            retryAfterSeconds: postLock.retryAfterSeconds,
+            lockoutUntil: postLock.lockedUntil,
+            error: 'Too many failed attempts. Please wait before trying again.',
+          }),
+          {
+            status: 429,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'no-store, no-cache, must-revalidate',
+              'Retry-After': String(postLock.retryAfterSeconds),
+            },
+          }
+        );
+      }
+      return new Response(JSON.stringify({ ok: false, locked: false, error: 'Invalid credentials.' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store, private' },
+      });
     }
 
-    const token = await generateAdminToken(configuredEmail, sessionSecret);
-    return new Response(JSON.stringify({ ok: true, success: true, token, email: configuredEmail }), {
+    edgeLockoutStore.recordSuccess(ctx.ip, configuredEmail);
+    const { token, expiresAt } = await generateAdminToken(configuredEmail, sessionSecret);
+    return new Response(JSON.stringify({ ok: true, success: true, token, email: configuredEmail, expiresAt }), {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store, no-cache, must-revalidate',
+        'Set-Cookie': buildEdgeSessionCookie(token, isHttps),
       },
     });
   }
@@ -447,47 +711,90 @@ export async function onRequest(context) {
   if (url.pathname === '/api/v1/admin/refresh-token') {
     let body = {};
     try { body = JSON.parse(rawBody || '{}'); } catch (_) {}
-    const authHeader = headers['authorization'] || '';
-    const token = authHeader.replace(/^Bearer\s+/i, '') || body?.idToken || body?.token;
-    const { configuredEmail, configuredPassword } = parseAdminConfig(env);
-    const sessionSecret = await getAdminSessionSecret(env, configuredPassword);
-    const { valid, email } = await verifyAdminToken(token, sessionSecret, configuredEmail, env);
-
-    if (valid && email) {
-      const newToken = await generateAdminToken(email, sessionSecret);
-      return new Response(JSON.stringify({ token: newToken, expiresAt: Date.now() + 55 * 60 * 1000 }), {
-        status: 200,
+    const { token, source } = extractEdgeAdminToken(headers, body, true);
+    if (source === 'cookie' && !isSameOriginEdgeMutation(headers, url)) {
+      return new Response(JSON.stringify({ ok: false, error: 'Cross-origin request rejected.' }), {
+        status: 403,
         headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      });
+    }
+    const { configuredEmail, configuredPassword, configuredPasswordHash } = parseAdminConfig(env);
+    const sessionSecret = await getAdminSessionSecret(env, configuredPassword, configuredPasswordHash);
+    const verified = await verifyAdminToken(token, sessionSecret, configuredEmail, env);
+
+    if (verified.valid && verified.email) {
+      const { token: newToken, expiresAt } = await generateAdminToken(verified.email, sessionSecret);
+      if (verified.jti) {
+        revokeEdgeToken(`jti:${verified.jti}`, verified.exp || Date.now() + EDGE_SESSION_LIFETIME_MS, 10000);
+      }
+      return new Response(JSON.stringify({ ok: true, token: newToken, email: verified.email, expiresAt }), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+          'Set-Cookie': buildEdgeSessionCookie(newToken, isHttps),
+        },
       });
     }
 
     return new Response(JSON.stringify({ error: 'Invalid or expired token.' }), {
       status: 401,
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Set-Cookie': buildEdgeClearCookie(isHttps),
+      },
     });
   }
 
   // 5. Admin Authentication - Logout
   if (url.pathname === '/api/v1/admin/logout' || url.pathname === '/api/v1/admin/auth/logout') {
+    let body = {};
+    try { body = JSON.parse(rawBody || '{}'); } catch (_) {}
+    const { token } = extractEdgeAdminToken(headers, body, true);
+    if (token) {
+      const meta = parseEdgeTokenMeta(token);
+      if (meta.jti) {
+        revokeEdgeToken(`jti:${meta.jti}`, meta.exp || Date.now() + EDGE_SESSION_LIFETIME_MS, 0);
+      } else if (token.startsWith('eyJ')) {
+        const hash = await sha256Hex(token);
+        revokeEdgeToken(`fb:${hash}`, Date.now() + EDGE_SESSION_LIFETIME_MS, 0);
+      }
+    }
     return new Response(JSON.stringify({ ok: true, success: true }), {
       status: 200,
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+        'Set-Cookie': buildEdgeClearCookie(isHttps),
+      },
     });
   }
 
   // 6. Edge Admin & GitHub Sync Authentication Guard
   // All protected /api/v1/admin/* (except /runtime-config needed before sign-in) and /api/github-sync/*
-  // require a valid cryptographically verified admin session token.
+  // require a valid cryptographically verified admin session token (Bearer or HttpOnly cookie).
   const isProtectedEdgeAdminRoute =
     request.method !== 'OPTIONS' &&
     ((url.pathname.startsWith('/api/v1/admin/') && url.pathname !== '/api/v1/admin/runtime-config') ||
       url.pathname.startsWith('/api/github-sync/'));
   if (isProtectedEdgeAdminRoute) {
-    const authHeader = headers['authorization'] || '';
-    const bearerToken = authHeader.replace(/^Bearer\s+/i, '').trim();
-    const { configuredEmail, configuredPassword } = parseAdminConfig(env);
-    const sessionSecret = await getAdminSessionSecret(env, configuredPassword);
-    const authCheck = await verifyAdminToken(bearerToken, sessionSecret, configuredEmail, env);
+    const { token, source } = extractEdgeAdminToken(headers, null, false);
+    const isMutation = !['GET', 'HEAD', 'OPTIONS'].includes(String(request.method || '').toUpperCase());
+    if (isMutation && source === 'cookie' && !isSameOriginEdgeMutation(headers, url)) {
+      return new Response(
+        JSON.stringify({ ok: false, authorized: false, error: 'Cross-origin request rejected.' }),
+        {
+          status: 403,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store, private',
+          },
+        }
+      );
+    }
+    const { configuredEmail, configuredPassword, configuredPasswordHash } = parseAdminConfig(env);
+    const sessionSecret = await getAdminSessionSecret(env, configuredPassword, configuredPasswordHash);
+    const authCheck = await verifyAdminToken(token, sessionSecret, configuredEmail, env);
     if (!authCheck.valid) {
       return new Response(
         JSON.stringify({ ok: false, authorized: false, error: 'Administrator authentication required.' }),

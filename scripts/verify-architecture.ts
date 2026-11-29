@@ -211,13 +211,31 @@ function verify() {
   const brFiles = assetFiles.filter(f => f.endsWith('.js.br'));
   record('A9/A10', 'Bundle Compression (.gz & .br)', jsFiles.length > 0 && gzFiles.length >= jsFiles.length && brFiles.length >= jsFiles.length, `JS chunks: ${jsFiles.length}, GZip (.js.gz): ${gzFiles.length}, Brotli (.js.br): ${brFiles.length}`);
 
-  // 5. Verify Cloudflare Pages _redirects Non-Shadowing & Admin Brand Choice Preservation (B3, B6)
+  // 5. Verify Cloudflare Pages _redirects Non-Shadowing, True 404.html & Admin Brand Choice Preservation (B3, B6)
   const pubRedirects = fs.readFileSync(path.join(publicDir, '_redirects'), 'utf8');
   const distRedirects = fs.readFileSync(path.join(distDir, '_redirects'), 'utf8');
   const hasShadowingRule = /\/(app|news|videos|category)\/\*\s+\/index\.html\s+200/i.test(pubRedirects) || /\/(app|news|videos|category)\/\*\s+\/index\.html\s+200/i.test(distRedirects);
+  const dist404Path = path.join(distDir, '404.html');
+  const dist404Html = fs.existsSync(dist404Path) ? fs.readFileSync(dist404Path, 'utf8') : '';
+  const hasTrueStatic404 =
+    Boolean(dist404Html) &&
+    /content=["']noindex,\s*nofollow,\s*noarchive,\s*nosnippet["']/i.test(dist404Html) &&
+    !dist404Html.includes('<script type="module"') &&
+    !dist404Html.includes('__INITIAL_DATA__');
+  const distHeadersPath = path.join(distDir, '_headers');
+  const distHeadersTxt = fs.existsSync(distHeadersPath) ? fs.readFileSync(distHeadersPath, 'utf8') : '';
+  const hasEdgeSecurityHeaders =
+    distHeadersTxt.includes('Strict-Transport-Security:') &&
+    distHeadersTxt.includes('Permissions-Policy:') &&
+    distHeadersTxt.includes('Cross-Origin-Opener-Policy: same-origin-allow-popups') &&
+    distHeadersTxt.includes('Content-Security-Policy:') &&
+    distHeadersTxt.includes("object-src 'none'") &&
+    distHeadersTxt.includes('https://challenges.cloudflare.com') &&
+    distHeadersTxt.includes('https://res.cloudinary.com') &&
+    !distHeadersTxt.includes("'unsafe-eval'");
   const useDataActionsSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/hooks/useDataActions.ts'), 'utf8');
   const hasDestructiveBrandStrip = /cleanTitle\.replace\(/i.test(useDataActionsSrc);
-  record('B3/B6', 'Cloudflare Routing Non-Shadowing & Admin Brand Choice Fidelity', !hasShadowingRule && !hasDestructiveBrandStrip, 'Verified _redirects does not rewrite /app/* or /news/* to Homepage /index.html, and useDataActions.ts preserves Admin brand choice verbatim');
+  record('B3/B6', 'Cloudflare Routing Non-Shadowing, True 404.html, Edge Security Headers & Brand Fidelity', !hasShadowingRule && hasTrueStatic404 && hasEdgeSecurityHeaders && !hasDestructiveBrandStrip, `Verified _redirects non-shadowing, true static dist/404.html (${hasTrueStatic404}), Cloudflare security headers HSTS/CSP/COOP/Permissions-Policy (${hasEdgeSecurityHeaders}), and Admin brand fidelity`);
 
   // 6. Verify App Detail & News Detail Mobile LCP, 1:1 SSR Parity & Initial Data Trim
   const newsHtml = sampleNews ? fs.readFileSync(path.join(distDir, `news/${sampleNews.slug}/index.html`), 'utf8') : '';
@@ -660,8 +678,8 @@ async function verifyModulesAndLiveServer() {
 
     const similarCatLinkAndIconsOk =
       ssrAppDetail30.includes('title="Browse Games category on storefront">Games</a>') &&
-      ssrAppDetail30.includes('w-[72px] h-[72px] xs:w-[80px] xs:h-[80px]') &&
-      ssrAppDetail30.includes('w-[60px] h-[60px] xxs:w-[66px] xxs:h-[66px] xs:w-[72px] xs:h-[72px] sm:w-[84px] sm:h-[84px]');
+      ssrAppDetail30.includes('w-[72px] h-[72px] xxs:w-[76px] xxs:h-[76px] xs:w-[84px] xs:h-[84px] ml:w-[92px] ml:h-[92px]') &&
+      ssrAppDetail30.includes('w-[60px] h-[60px] xxs:w-[66px] xxs:h-[66px] xs:w-[72px] xs:h-[72px] ml:w-[78px] ml:h-[78px] sm:w-[84px] sm:h-[84px]');
 
     const visibleDirectoryParityOk =
       ssrHome30.includes('aria-label="Complete Application Directory"') &&
@@ -765,11 +783,32 @@ async function verifyModulesAndLiveServer() {
       globalThis.fetch = origFetch;
     }
 
+    const appEntrySrc = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+    const pubRobotsTxt = fs.readFileSync(path.join(publicDir, 'robots.txt'), 'utf8');
+    const pubRedirectsTxt = fs.readFileSync(path.join(publicDir, '_redirects'), 'utf8');
+    const pubHeadersTxt = fs.readFileSync(path.join(publicDir, '_headers'), 'utf8');
+    const zeroAdminPathHints =
+      !/masterworld/i.test(pubRobotsTxt) &&
+      !/masterworld/i.test(distRobotsTxt) &&
+      !/masterworld|\/admin|\/login/i.test(pubRedirectsTxt) &&
+      !/masterworld/i.test(pubHeadersTxt);
+    const hostedPublicAdminStrip =
+      viteCfgSrc.includes('isHostedPublicMonorepoBuild') &&
+      appEntrySrc.includes('if (!__ADMIN_ENABLED__)') &&
+      appEntrySrc.includes('__ADMIN_ENABLED__ ? lazyWithRetry(');
+
+    const indexCssSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
+    const cleanCssIsolation =
+      indexCssSrc.includes('@custom-variant dark (&:where(.dark, .dark *));') &&
+      !indexCssSrc.includes('@custom-variant dark (&:where([data-theme="dark"]') &&
+      indexCssSrc.includes('@source not "../*.md";') &&
+      viteCfgSrc.includes('public-css-source-isolation');
+
     record(
       'SPLIT-SYNC-BUILD',
       'Split-Repo (Admin & Public) Build, Worker Init & Isolation Integrity',
-      noStaticRedirectsRawImport && hasBundledRedirectsDefine && splitSyncIsolationOk && zeroStrippedRawImports && edgeWorkerGlobalScopeOk,
-      `NoStaticRedirectsRawImport: ${noStaticRedirectsRawImport}, OptionalDefinesFallback: ${hasBundledRedirectsDefine}, ZeroStrippedPublicRawImports: ${zeroStrippedRawImports}${brokenRawImports.length ? ` (${brokenRawImports.join(', ')})` : ''}, EdgeWorkerGlobalScopeSafe: ${edgeWorkerGlobalScopeOk}${edgeWorkerGlobalScopeErr ? ` (${edgeWorkerGlobalScopeErr})` : ''}, SplitSyncRepoIsolation: ${splitSyncIsolationOk}`
+      noStaticRedirectsRawImport && hasBundledRedirectsDefine && splitSyncIsolationOk && zeroStrippedRawImports && edgeWorkerGlobalScopeOk && zeroAdminPathHints && hostedPublicAdminStrip && cleanCssIsolation,
+      `NoStaticRedirectsRawImport: ${noStaticRedirectsRawImport}, OptionalDefinesFallback: ${hasBundledRedirectsDefine}, ZeroStrippedPublicRawImports: ${zeroStrippedRawImports}${brokenRawImports.length ? ` (${brokenRawImports.join(', ')})` : ''}, EdgeWorkerGlobalScopeSafe: ${edgeWorkerGlobalScopeOk}${edgeWorkerGlobalScopeErr ? ` (${edgeWorkerGlobalScopeErr})` : ''}, ZeroAdminPathHints: ${zeroAdminPathHints}, HostedPublicAdminStrip: ${hostedPublicAdminStrip}, CleanCssIsolation: ${cleanCssIsolation}, SplitSyncRepoIsolation: ${splitSyncIsolationOk}`
     );
   } catch (isoErr: any) {
     record('SEO-ISOLATION-1..8', 'Zero /moreinfo Leak & Attribution Isolation', false, isoErr?.message || String(isoErr));

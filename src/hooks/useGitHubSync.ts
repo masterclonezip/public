@@ -18,23 +18,23 @@ import rawHeadersFile from '../../public/_headers?raw';
 
 const FALLBACK_PUBLIC_REDIRECTS = [
   '# Cloudflare Pages Redirects & Canonical Routing',
-  '/developer        /developers   301',
+  '# Exact routes first for optimal Cloudflare edge rule matching',
+  '/developer        /developers        301',
+  '/faqs             /faq               301',
+  '/video            /videos            301',
+  '/blogs            /                  301',
+  '/blog             /                  301',
+  '/safety           /template.html     200',
+  '/safety-status    /template.html     200',
+  '/moreinfo         /template.html     200',
+  '# Wildcard / splat rules',
+  '/apps/*           /app/:splat        301',
+  '/categories/*     /category/:splat   301',
   '/developer/*      /developers/:splat 301',
-  '/faqs             /faq          301',
-  '/video            /videos       301',
-  '/video/*          /videos/:splat 301',
-  '/blogs/*          /             301',
-  '/blog/*           /             301',
-  '/blogs            /             301',
-  '/blog             /             301',
-  '/moreinfo/*       /template.html 200',
-  '/moreinfo         /template.html 200',
-  '/admin/*          /template.html 200',
-  '/admin            /template.html 200',
-  '/login/*          /template.html 200',
-  '/login            /template.html 200',
-  '/masterworld/*    /template.html 200',
-  '/masterworld      /template.html 200',
+  '/video/*          /videos/:splat     301',
+  '/blogs/*          /                  301',
+  '/blog/*           /                  301',
+  '/moreinfo/*       /template.html     200',
   ''
 ].join('\n');
 
@@ -948,7 +948,7 @@ export function useGitHubSync(
         const sitemapLines = publicDomain
           ? `\nSitemap: ${publicDomain}/sitemap.xml\nSitemap: ${publicDomain}/sitemap-news.xml\nSitemap: ${publicDomain}/sitemap-apps.xml\nSitemap: ${publicDomain}/sitemap-static.xml\nSitemap: ${publicDomain}/sitemap-videos.xml\nSitemap: ${publicDomain}/sitemap-developers.xml\n`
           : '';
-        const robotsContent = `User-agent: Googlebot\nAllow: /\nAllow: /api/v1/public/\nDisallow: /api/\nDisallow: /admin/\nDisallow: /login/\nDisallow: /masterworld/\nDisallow: /moreinfo/\nDisallow: /moreinfo/*\nDisallow: /safety\nDisallow: /safety-status\n\nUser-agent: Googlebot-Image\nAllow: /\n\nUser-agent: Google-Favicon\nAllow: /\n\nUser-agent: *\nAllow: /\nAllow: /api/v1/public/\nDisallow: /api/\nDisallow: /admin/\nDisallow: /login/\nDisallow: /masterworld/\nDisallow: /moreinfo/\nDisallow: /moreinfo/*\nDisallow: /safety\nDisallow: /safety-status\n${sitemapLines}`;
+        const robotsContent = `User-agent: Googlebot\nAllow: /\nAllow: /api/v1/public/\nDisallow: /api/\nDisallow: /admin/\nDisallow: /login/\nDisallow: /moreinfo/\nDisallow: /moreinfo/*\nDisallow: /safety\nDisallow: /safety-status\n\nUser-agent: Googlebot-Image\nAllow: /\n\nUser-agent: Google-Favicon\nAllow: /\n\nUser-agent: *\nAllow: /\nAllow: /api/v1/public/\nDisallow: /api/\nDisallow: /admin/\nDisallow: /login/\nDisallow: /moreinfo/\nDisallow: /moreinfo/*\nDisallow: /safety\nDisallow: /safety-status\n${sitemapLines}`;
         primaryBatchFiles.push({
           path: 'public/robots.txt',
           content: robotsContent

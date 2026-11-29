@@ -3,8 +3,45 @@ import { fetchAdminReportsList, submitLiveReport } from '../../lib/communityFire
 
 export const reportRouter = Router();
 
+const REPORT_RATE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const REPORT_RATE_MAX_REQUESTS = 5;
+const reportRateTracker = new Map<string, number[]>();
+
+function isReportRateLimited(ipKey: string): boolean {
+  const now = Date.now();
+  if (reportRateTracker.size > 2000) {
+    for (const [k, timestamps] of reportRateTracker.entries()) {
+      const active = timestamps.filter((t) => now - t < REPORT_RATE_WINDOW_MS);
+      if (active.length === 0) reportRateTracker.delete(k);
+      else reportRateTracker.set(k, active);
+    }
+  }
+  const existing = (reportRateTracker.get(ipKey) || []).filter((t) => now - t < REPORT_RATE_WINDOW_MS);
+  if (existing.length >= REPORT_RATE_MAX_REQUESTS) {
+    reportRateTracker.set(ipKey, existing);
+    return true;
+  }
+  existing.push(now);
+  reportRateTracker.set(ipKey, existing);
+  return false;
+}
+
 reportRouter.post('/api/v1/public/reports', async (req, res) => {
   try {
+    const rawIp = String(
+      req.headers['cf-connecting-ip'] ||
+      String(req.headers['x-forwarded-for'] || '').split(',')[0] ||
+      req.ip ||
+      'unknown'
+    ).trim().slice(0, 80);
+
+    if (isReportRateLimited(rawIp)) {
+      return res.status(429).json({
+        success: false,
+        error: 'Too many reports submitted. Please wait a few minutes before trying again.'
+      });
+    }
+
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const targetId = String(body.targetId || body.appId || body.reviewId || '').trim().slice(0, 140);
     const reason = String(body.reason || body.category || '').trim().slice(0, 200);

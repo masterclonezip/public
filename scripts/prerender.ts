@@ -582,6 +582,44 @@ async function prerender() {
     await generateRoute('/disclaimer');
     await generateRoute('/faq');
 
+    // 6b. Generate True Static 404 Page (dist/404.html) for Cloudflare Pages
+    // Prevents Cloudflare Pages SPA fallback from serving Homepage HTML with HTTP 200 OK (Soft-404 SEO leak) on invalid/deleted URLs
+    const staticNotFoundHtml = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>404 - Page Not Found</title>
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+    <meta name="description" content="The requested page could not be found." />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <style>
+      :root{color-scheme:light dark}
+      body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;color:#18181b;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;box-sizing:border-box}
+      .card{max-width:460px;width:100%;text-align:center;padding:40px 24px;border-radius:24px;background:#ffffff;border:1px solid rgba(24,24,27,0.08);box-shadow:0 16px 36px rgba(15,23,42,0.08)}
+      h1{margin:0 0 12px;font-size:3.5rem;font-weight:900;line-height:1;background:linear-gradient(135deg,#2563eb,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+      h2{margin:0 0 10px;font-size:1.25rem;font-weight:700;color:inherit}
+      p{margin:0 0 24px;color:#52525b;font-size:0.95rem;line-height:1.6}
+      a{display:inline-block;padding:12px 24px;background:#2563eb;color:#ffffff;border-radius:12px;text-decoration:none;font-weight:700;font-size:0.95rem;transition:background 0.2s}
+      a:hover{background:#1d4ed8}
+      @media (prefers-color-scheme: dark){
+        body{background:#090d16;color:#f8fafc}
+        .card{background:#111726;border-color:rgba(255,255,255,0.08);box-shadow:0 20px 40px rgba(0,0,0,0.4)}
+        p{color:#94a3b8}
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>404</h1>
+      <h2>Page Not Found</h2>
+      <p>The page you requested does not exist or may have been moved.</p>
+      <a href="/">Return to Home</a>
+    </main>
+  </body>
+</html>`;
+    fs.writeFileSync(path.join(distPath, '404.html'), staticNotFoundHtml, 'utf-8');
+
     // 6. Generate Master Sitemap Index (sitemap.xml), Sub-Sitemaps, and GZip (.xml.gz) companions
     const host = HOST;
 

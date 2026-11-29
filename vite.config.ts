@@ -292,7 +292,7 @@ function adminAuthDevPlugin(env: Record<string, string>) {
 
           if (req.url === '/robots.txt') {
             res.writeHead(200, { 'Content-Type': 'text/plain' });
-            res.end(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /masterworld\nDisallow: /moreinfo/\n${HOST ? `\nSitemap: ${HOST}/sitemap.xml\nSitemap: ${HOST}/sitemap-news.xml\nSitemap: ${HOST}/sitemap-apps.xml\n` : ''}`);
+            res.end(`User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /login/\nDisallow: /moreinfo/\n${HOST ? `\nSitemap: ${HOST}/sitemap.xml\nSitemap: ${HOST}/sitemap-news.xml\nSitemap: ${HOST}/sitemap-apps.xml\n` : ''}`);
             return;
           }
 
@@ -570,7 +570,18 @@ export default defineConfig(({mode}) => {
     return '';
   };
 
-  const isAdminBuild = fs.existsSync(path.resolve(__dirname, 'src/pages/AdminDashboard.tsx'));
+  const hasAdminDashboard = fs.existsSync(path.resolve(__dirname, 'src/pages/AdminDashboard.tsx'));
+  const hasPublicHome = fs.existsSync(path.resolve(__dirname, 'src/pages/Home.tsx'));
+  // Isolate Cloudflare Pages / Vercel production builds of the monorepo public repo so Admin bundles & env vars
+  // are never shipped to the public site, while preserving Admin in AI Studio dev, local builds, and Admin-only repos.
+  const isHostedPublicMonorepoBuild =
+    mode === 'production' &&
+    hasPublicHome &&
+    hasAdminDashboard &&
+    (process.env.CF_PAGES === '1' || process.env.VERCEL === '1' || process.env.PUBLIC_ONLY_BUILD === '1') &&
+    process.env.VITE_ENABLE_ADMIN !== 'true' &&
+    process.env.ENABLE_ADMIN !== 'true';
+  const isAdminBuild = hasAdminDashboard && !isHostedPublicMonorepoBuild;
 
   const primaryProjectId = isAdminBuild ? pickEnv('VITE_FIREBASE_PROJECT_ID', 'FIREBASE_PROJECT_ID') : '';
   const primaryApiKey = isAdminBuild ? pickEnv('VITE_FIREBASE_API_KEY', 'FIREBASE_API_KEY') : '';
@@ -691,8 +702,31 @@ export default defineConfig(({mode}) => {
     }
   }
 
+  const publicCssIsolationPlugin = !isAdminBuild
+    ? {
+        name: 'public-css-source-isolation',
+        enforce: 'pre' as const,
+        transform(code: string, id: string) {
+          if (id.replace(/\\/g, '/').endsWith('/src/index.css') && code.includes('@import "tailwindcss";')) {
+            const adminExcludes = [
+              '@source not "./components/admin";',
+              '@source not "./pages/AdminDashboard.tsx";',
+              '@source not "./pages/AdminLogin.tsx";',
+              '@source not "./AppAdmin.tsx";',
+              '@source not "./hooks/useAdminAuth.ts";',
+              '@source not "./hooks/useAdminApps.ts";',
+              '@source not "./hooks/useAdminSettings.ts";',
+              '@source not "./hooks/useGitHubSync.ts";',
+            ].join('\n');
+            return code.replace('@import "tailwindcss";', `@import "tailwindcss";\n${adminExcludes}`);
+          }
+          return null;
+        },
+      }
+    : null;
+
   return {
-    plugins: [react(), tailwindcss(), adminAuthDevPlugin(env)],
+    plugins: [react(), ...(publicCssIsolationPlugin ? [publicCssIsolationPlugin] : []), tailwindcss(), adminAuthDevPlugin(env)],
     envPrefix: ['VITE_'],
     define: {
       __ADMIN_ENABLED__: isAdminBuild,
@@ -769,19 +803,19 @@ export default defineConfig(({mode}) => {
         },
         { 
           find: /.*\/pages\/AdminDashboard$/, 
-          replacement: fs.existsSync(path.resolve(__dirname, 'src/pages/AdminDashboard.tsx')) 
+          replacement: isAdminBuild 
             ? path.resolve(__dirname, 'src/pages/AdminDashboard.tsx') 
             : path.resolve(__dirname, 'src/lib/dummyComponent.tsx') 
         },
         { 
           find: /.*\/pages\/AdminLogin$/, 
-          replacement: fs.existsSync(path.resolve(__dirname, 'src/pages/AdminLogin.tsx')) 
+          replacement: isAdminBuild && fs.existsSync(path.resolve(__dirname, 'src/pages/AdminLogin.tsx')) 
             ? path.resolve(__dirname, 'src/pages/AdminLogin.tsx') 
             : path.resolve(__dirname, 'src/lib/dummyComponent.tsx') 
         },
         { 
           find: /.*\/AppAdmin$/, 
-          replacement: fs.existsSync(path.resolve(__dirname, 'src/AppAdmin.tsx')) 
+          replacement: isAdminBuild && fs.existsSync(path.resolve(__dirname, 'src/AppAdmin.tsx')) 
             ? path.resolve(__dirname, 'src/AppAdmin.tsx') 
             : path.resolve(__dirname, 'src/lib/dummyComponent.tsx') 
         },

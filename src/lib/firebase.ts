@@ -245,6 +245,11 @@ if (typeof window !== 'undefined' && !isFirebaseConfigured) {
 
 let cachedAnonToken: string | null = null;
 let cachedAnonExpiry = 0;
+let activeAdminFirebaseIdToken: string | null = null;
+
+export function setActiveFirebaseIdToken(token: string | null): void {
+  activeAdminFirebaseIdToken = token && token.startsWith('eyJ') ? token : null;
+}
 
 async function getClientFirestoreBearerToken(forceAcquire = false): Promise<string | null> {
   try {
@@ -257,19 +262,8 @@ async function getClientFirestoreBearerToken(forceAcquire = false): Promise<stri
     }
   } catch (_) {}
 
-  if (typeof window !== 'undefined') {
-    try {
-      const rawSession = localStorage.getItem('__adm_session') || sessionStorage.getItem('__adm_session');
-      if (rawSession) {
-        const parsed = JSON.parse(rawSession);
-        if (parsed?.firebaseIdToken && String(parsed.firebaseIdToken).startsWith('eyJ')) {
-          return String(parsed.firebaseIdToken);
-        }
-        if (parsed?.idToken && String(parsed.idToken).startsWith('eyJ')) {
-          return String(parsed.idToken);
-        }
-      }
-    } catch (_) {}
+  if (activeAdminFirebaseIdToken) {
+    return activeAdminFirebaseIdToken;
   }
 
   if (cachedAnonToken && Date.now() < cachedAnonExpiry) {

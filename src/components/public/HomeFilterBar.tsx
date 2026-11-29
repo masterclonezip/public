@@ -38,8 +38,7 @@ const HomeFilterBar = React.memo(function HomeFilterBar({
       <div className="flex items-center gap-1.5 xs:gap-2.5 flex-wrap">
         {/* Star Rating Dropdown */}
         <div className="relative">
-          <label className="sr-only">Filter by Rating</label>
-          <div className="flex items-center gap-1.5 min-h-[36px] bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10 rounded-lg sm:rounded-xl px-2.5 sm:px-3 py-1 shadow-xs text-xs sm:text-[13px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer select-none">
+          <div className="flex items-center gap-1.5 min-h-[38px] bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10 rounded-lg sm:rounded-xl px-2.5 sm:px-3 py-1 shadow-xs text-xs sm:text-[13px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 focus-within:ring-2 focus-within:ring-blue-500/40 focus-within:border-blue-500/40 transition-colors cursor-pointer select-none">
             <span className="flex items-center gap-1">
               <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
               <span>{ratingFilter === 'all' ? 'Rating: All' : `${ratingFilter}+ Stars`}</span>
@@ -62,8 +61,7 @@ const HomeFilterBar = React.memo(function HomeFilterBar({
 
         {/* Sort By Dropdown */}
         <div className="relative">
-          <label className="sr-only">Sort by Order</label>
-          <div className="flex items-center gap-1.5 min-h-[36px] bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10 rounded-lg sm:rounded-xl px-2.5 sm:px-3 py-1 shadow-xs text-xs sm:text-[13px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer select-none">
+          <div className="flex items-center gap-1.5 min-h-[38px] bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10 rounded-lg sm:rounded-xl px-2.5 sm:px-3 py-1 shadow-xs text-xs sm:text-[13px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 focus-within:ring-2 focus-within:ring-blue-500/40 focus-within:border-blue-500/40 transition-colors cursor-pointer select-none">
             <span className="flex items-center gap-1">
               <SlidersHorizontal className="w-3.5 h-3.5 text-blue-500 shrink-0" />
               <span>{
@@ -94,7 +92,7 @@ const HomeFilterBar = React.memo(function HomeFilterBar({
               setRatingFilter('all');
               setSortBy('default');
             }}
-            className="min-h-[36px] px-2.5 sm:px-3 rounded-lg sm:rounded-xl bg-red-50 dark:bg-red-500/10 text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-500/20 transition-colors cursor-pointer"
+            className="min-h-[38px] px-2.5 sm:px-3 rounded-lg sm:rounded-xl bg-red-50 dark:bg-red-500/10 text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-500/20 transition-colors cursor-pointer"
           >
             Reset
           </button>

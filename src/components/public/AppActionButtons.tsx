@@ -49,14 +49,14 @@ export default function AppActionButtons({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row w-full justify-center items-center gap-2 xs:gap-2.5 select-none mb-4 sm:mb-5 px-0 sm:px-4 md:px-6">
+    <div className="flex flex-col sm:flex-row w-full justify-center items-center gap-2 xs:gap-2.5 select-none mb-4 ml:mb-5 sm:mb-6 px-0 sm:px-4 md:px-6">
       <div className="w-full sm:flex-1">
         {isActuallyComingSoon ? (
           <div className="flex flex-col items-center">
             <button
               type="button"
               disabled
-              className="w-full bg-amber-500/10 text-amber-600 dark:text-amber-500 border border-amber-500/20 font-bold py-2.5 px-4 xs:px-5 rounded-xl flex items-center justify-center gap-1.5 cursor-not-allowed text-sm shadow-sm min-h-[44px]"
+              className="w-full bg-amber-500/10 text-amber-600 dark:text-amber-500 border border-amber-500/20 font-bold py-2.5 px-4 xs:px-5 rounded-xl sm:rounded-[14px] flex items-center justify-center gap-1.5 cursor-not-allowed text-sm ml:text-[15px] shadow-sm min-h-[44px] ml:min-h-[46px] sm:min-h-[48px]"
             >
               Coming Soon
             </button>
@@ -96,7 +96,7 @@ export default function AppActionButtons({
               type="button"
               id={`gateway-cta-${app.slug || app.id}`}
               onClick={handleDownload}
-              className="w-full premium-action-btn premium-action-btn-blowing cursor-pointer text-white !text-white font-bold py-2.5 px-4 xs:px-5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all text-sm shadow-md min-h-[44px]"
+              className="w-full premium-action-btn premium-action-btn-blowing cursor-pointer text-white !text-white font-bold py-2.5 px-4 xs:px-5 rounded-xl sm:rounded-[14px] flex flex-col items-center justify-center gap-0.5 transition-all text-sm ml:text-[15px] shadow-md min-h-[44px] ml:min-h-[46px] sm:min-h-[48px]"
             >
               <span className="flex items-center gap-1.5 font-bold text-white !text-white">
                 <span>Download</span>
@@ -112,7 +112,7 @@ export default function AppActionButtons({
           <button
             type="button"
             onClick={handleShare}
-            className="w-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-colors text-xs sm:text-sm border border-black/5 dark:border-white/5 shadow-xs min-h-[44px] truncate cursor-pointer"
+            className="w-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 font-semibold py-2.5 px-3 rounded-xl sm:rounded-[14px] flex items-center justify-center gap-1.5 transition-colors text-xs ml:text-[13px] sm:text-sm border border-black/[0.07] dark:border-white/[0.08] shadow-xs min-h-[44px] ml:min-h-[46px] sm:min-h-[48px] truncate cursor-pointer"
           >
             <Share2 className="w-4 h-4 text-blue-500 shrink-0" />{' '}
             <span className="truncate">Share</span>
@@ -125,7 +125,7 @@ export default function AppActionButtons({
             onClick={() => {
               window.dispatchEvent(new CustomEvent('open-report-modal', { detail: { app } }));
             }}
-            className="w-full bg-rose-50 hover:bg-rose-100/80 dark:bg-rose-950/20 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-colors text-xs sm:text-sm border border-rose-200/40 dark:border-rose-900/40 shadow-xs min-h-[44px] truncate cursor-pointer"
+            className="w-full bg-rose-50 hover:bg-rose-100/80 dark:bg-rose-950/20 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-semibold py-2.5 px-3 rounded-xl sm:rounded-[14px] flex items-center justify-center gap-1.5 transition-colors text-xs ml:text-[13px] sm:text-sm border border-rose-200/50 dark:border-rose-900/40 shadow-xs min-h-[44px] ml:min-h-[46px] sm:min-h-[48px] truncate cursor-pointer"
           >
             <Flag className="w-4 h-4 text-rose-500 shrink-0" />{' '}
             <span className="truncate">Flag</span>

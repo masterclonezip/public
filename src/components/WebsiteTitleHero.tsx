@@ -32,13 +32,13 @@ export const WebsiteTitleHero = React.memo(({ settings }: WebsiteTitleHeroProps)
   const isAnimated = settings.animations_enabled !== false;
 
   // Map Font / Style Option
-  let styleClasses = 'font-sans font-black tracking-tight text-center leading-none text-base xs:text-xl sm:text-2xl md:text-3xl lg:text-4xl';
+  let styleClasses = 'font-sans font-black tracking-tight text-center leading-none text-base xs:text-xl ml:text-[22px] sm:text-2xl md:text-3xl lg:text-4xl';
   if (style === 'modern') {
-    styleClasses = 'font-sans font-black uppercase text-center tracking-tighter leading-none text-base xs:text-xl sm:text-3xl md:text-4xl';
+    styleClasses = 'font-sans font-black uppercase text-center tracking-tighter leading-none text-base xs:text-xl ml:text-[22px] sm:text-3xl md:text-4xl';
   } else if (style === 'serif') {
-    styleClasses = 'font-serif font-black text-center italic leading-tight text-base xs:text-xl sm:text-2xl md:text-3xl lg:text-4xl';
+    styleClasses = 'font-serif font-black text-center italic leading-tight text-base xs:text-xl ml:text-[22px] sm:text-2xl md:text-3xl lg:text-4xl';
   } else if (style === 'mono') {
-    styleClasses = 'font-mono font-extrabold uppercase text-center tracking-tight leading-none text-sm xs:text-lg sm:text-2xl md:text-3xl';
+    styleClasses = 'font-mono font-extrabold uppercase text-center tracking-tight leading-none text-sm xs:text-lg ml:text-xl sm:text-2xl md:text-3xl';
   }
 
   // Map Color Gradient Style

@@ -76,7 +76,7 @@ export const PlayStoreTabs = React.memo(({ activeTab, onTabChange, hideOnSearch 
   }, [activeLower]);
 
   return (
-    <div className="mb-2.5 sm:mb-3 sticky top-14 sm:top-16 z-30 bg-[var(--bg-primary)] -mx-2.5 px-2.5 sm:mx-0 sm:px-0 py-1.5 border-b border-black/[0.05] dark:border-white/[0.06]">
+    <div className="mb-2.5 sm:mb-3 sticky top-14 sm:top-16 z-30 bg-[var(--bg-primary)] -mx-2.5 px-2.5 xs:-mx-3 xs:px-3 ml:-mx-4 ml:px-4 sm:mx-0 sm:px-0 py-1.5 sm:py-2 border-b border-black/[0.05] dark:border-white/[0.06]">
       <div ref={tabListRef} className="flex overflow-x-auto no-scrollbar gap-1.5 sm:gap-2">
         {uniqueTabs.map((tab) => {
           const isSelected = tab.toLowerCase().trim() === activeLower;
@@ -92,7 +92,7 @@ export const PlayStoreTabs = React.memo(({ activeTab, onTabChange, hideOnSearch 
                 }
               }}
               className={cn(
-                "whitespace-nowrap min-h-[34px] px-3 sm:px-3.5 text-xs sm:text-[13px] font-semibold transition-colors rounded-full border no-underline inline-flex items-center cursor-pointer shrink-0",
+                "whitespace-nowrap min-h-[34px] ml:min-h-[36px] px-3 xs:px-3.5 sm:px-4 text-xs xs:text-[12.5px] sm:text-[13.5px] font-semibold transition-colors rounded-full border no-underline inline-flex items-center cursor-pointer shrink-0",
                 isSelected 
                   ? "bg-blue-600 text-white border-blue-600 shadow-xs" 
                   : "bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border-zinc-200/80 dark:border-zinc-700/60 hover:bg-zinc-200/80 dark:hover:bg-zinc-700"

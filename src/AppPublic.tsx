@@ -6,9 +6,9 @@
 import { DataProvider, useData } from './contexts/DataContextPublic';
 import { useLocation, useParams, BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigationType } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
-import { Menu, Shield, ShieldCheck, Info, ArrowRight, X, LayoutGrid, Newspaper, Sparkles, Send, MoreHorizontal, Search, Video, Star, Facebook, Instagram, Twitter, Linkedin, Youtube, Users, Trash2 } from 'lucide-react';
+import { Shield } from 'lucide-react';
 
-import React, { useState, useEffect, useLayoutEffect, useMemo, Suspense, ComponentType, LazyExoticComponent } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { lazyWithRetry } from './lib/lazyWithRetry';
 
 // Error Boundary component for robust UI
@@ -98,41 +98,43 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
   }
 }
 
-// Redirect helper for legacy or uncanonical routes directly to canonical /app/:slug
-function LegacyRedirect() {
-  const { slug } = useParams<{ slug: string }>();
-  return <Navigate to={`/app/${slug || ''}`} replace />;
+function PageRouteLoadingFallback() {
+  return (
+    <div className="flex items-center justify-center py-20 min-h-[45vh]" aria-busy="true" aria-live="polite">
+      <div className="w-7 h-7 border-[3px] border-black/10 dark:border-white/10 border-t-blue-500 rounded-full animate-spin" />
+    </div>
+  );
 }
 
+// Primary entry routes remain statically bundled for 0ms instant hydration
 import Home from './pages/Home';
 import AppDetails from './pages/AppDetails';
-const GatewayPage = lazyWithRetry(() => import('./pages/GatewayPage'));
-import NewsPage from './pages/NewsPage';
-import NewsDetailPage from './pages/NewsDetailPage';
-import VideosPage from './pages/VideosPage';
-import VideoDetailPage from './pages/VideoDetailPage';
-import Developers from './pages/Developers';
-import About from './pages/About';
-import Contact from './pages/Contact';
-import Privacy from './pages/Privacy';
-import Terms from './pages/Terms';
-import Responsibility from './pages/Responsibility';
-import Notice from './pages/Notice';
-import Ethics from './pages/Ethics';
-import Disclaimer from './pages/Disclaimer';
-import ReportRemoval from './pages/ReportRemoval';
-import SafetyStatus from './pages/SafetyStatus';
-import FaqPage from './pages/FaqPage';
 import FallbackRouteMatcher from './components/FallbackRouteMatcher';
+
+// Secondary, media & legal pages are code-split on demand to minimize initial mobile JS (faster INP/TBT)
+const GatewayPage = lazyWithRetry(() => import('./pages/GatewayPage'));
+const NewsPage = lazyWithRetry(() => import('./pages/NewsPage'));
+const NewsDetailPage = lazyWithRetry(() => import('./pages/NewsDetailPage'));
+const VideosPage = lazyWithRetry(() => import('./pages/VideosPage'));
+const VideoDetailPage = lazyWithRetry(() => import('./pages/VideoDetailPage'));
+const Developers = lazyWithRetry(() => import('./pages/Developers'));
+const About = lazyWithRetry(() => import('./pages/About'));
+const Contact = lazyWithRetry(() => import('./pages/Contact'));
+const Privacy = lazyWithRetry(() => import('./pages/Privacy'));
+const Terms = lazyWithRetry(() => import('./pages/Terms'));
+const Responsibility = lazyWithRetry(() => import('./pages/Responsibility'));
+const Notice = lazyWithRetry(() => import('./pages/Notice'));
+const Ethics = lazyWithRetry(() => import('./pages/Ethics'));
+const Disclaimer = lazyWithRetry(() => import('./pages/Disclaimer'));
+const ReportRemoval = lazyWithRetry(() => import('./pages/ReportRemoval'));
+const SafetyStatus = lazyWithRetry(() => import('./pages/SafetyStatus'));
+const FaqPage = lazyWithRetry(() => import('./pages/FaqPage'));
 
 const ReportAppModal = lazyWithRetry(() => import('./components/ReportAppModal').then(m => ({ default: m.ReportAppModal })));
 
 export { AppDetails };
 
-import { getAdminPath } from './lib/utils';
 import Ticker from './components/Ticker';
-import LanguageSelector from './components/LanguageSelector';
-
 import PublicHeader from './components/public/PublicHeader';
 import PublicFooter from './components/public/PublicFooter';
 import PublicBackToTop from './components/public/PublicBackToTop';
@@ -240,57 +242,59 @@ function AppContent() {
       <ScrollToTop />
       {memoizedHeader}
 
-      <main id="main-content" tabIndex={-1} suppressHydrationWarning={true} className="flex-1 w-full max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-0 sm:py-3 pb-16 sm:pb-24 [overflow-x:clip] relative focus:outline-none">
+      <main id="main-content" tabIndex={-1} suppressHydrationWarning={true} className="flex-1 w-full max-w-7xl mx-auto px-2.5 xs:px-3 ml:px-4 sm:px-6 lg:px-8 py-0 sm:py-3 pb-16 sm:pb-24 [overflow-x:clip] relative focus:outline-none">
         <div className="w-full h-full" suppressHydrationWarning={true}>
           <ErrorBoundary>
-            <Routes location={location}>
-              <Route path="/" element={<Home />} />
-              <Route path="/new-apps" element={<Home />} />
-              <Route path="/category/:category" element={<Home />} />
-              <Route path="/category/:category/*" element={<Home />} />
-              <Route path="/categories" element={<Home />} />
-              <Route path="/categories/:category" element={<Home />} />
-              <Route path="/news" element={<NewsPage />} />
-              <Route path="/blogs" element={<Navigate to="/" replace />} />
-              <Route path="/videos" element={<VideosPage />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/developers" element={<Developers />} />
-              <Route path="/developer" element={<Navigate to="/developers" replace />} />
-              <Route path="/developer/:slug" element={<Navigate to="/developers" replace />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/privacy" element={<Privacy />} />
-              <Route path="/report-removal" element={<ReportRemoval />} />
-              <Route path="/terms" element={<Terms />} />
-              <Route path="/responsibility" element={<Responsibility />} />
-              <Route path="/notice" element={<Notice />} />
-              <Route path="/ethics" element={<Ethics />} />
-              <Route path="/disclaimer" element={<Disclaimer />} />
-              <Route path="/faq" element={<FaqPage />} />
-              <Route path="/faqs" element={<FaqPage />} />
-              <Route path="/safety" element={<SafetyStatus />} />
-              <Route path="/safety-status" element={<SafetyStatus />} />
+            <Suspense fallback={<PageRouteLoadingFallback />}>
+              <Routes location={location}>
+                <Route path="/" element={<Home />} />
+                <Route path="/new-apps" element={<Home />} />
+                <Route path="/category/:category" element={<Home />} />
+                <Route path="/category/:category/*" element={<Home />} />
+                <Route path="/categories" element={<Home />} />
+                <Route path="/categories/:category" element={<Home />} />
+                <Route path="/news" element={<NewsPage />} />
+                <Route path="/blogs" element={<Navigate to="/" replace />} />
+                <Route path="/videos" element={<VideosPage />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/developers" element={<Developers />} />
+                <Route path="/developer" element={<Navigate to="/developers" replace />} />
+                <Route path="/developer/:slug" element={<Navigate to="/developers" replace />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/privacy" element={<Privacy />} />
+                <Route path="/report-removal" element={<ReportRemoval />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/responsibility" element={<Responsibility />} />
+                <Route path="/notice" element={<Notice />} />
+                <Route path="/ethics" element={<Ethics />} />
+                <Route path="/disclaimer" element={<Disclaimer />} />
+                <Route path="/faq" element={<FaqPage />} />
+                <Route path="/faqs" element={<FaqPage />} />
+                <Route path="/safety" element={<SafetyStatus />} />
+                <Route path="/safety-status" element={<SafetyStatus />} />
 
-              {/* Direct dynamic routes for better SEO and speed */}
-              <Route path="/app/:slug" element={<AppDetails />} />
-              <Route path="/app/:slug/*" element={<AppDetails />} />
-              <Route path="/moreinfo/:slug" element={<GatewayPage />} />
-              <Route path="/moreinfo/:slug/*" element={<GatewayPage />} />
-              <Route path="/news/:slug" element={<NewsDetailPage />} />
-              <Route path="/blogs/:slug" element={<Navigate to="/" replace />} />
-              <Route path="/blog/:slug" element={<Navigate to="/" replace />} />
-              <Route path="/videos/:slug" element={<VideoDetailPage />} />
-              <Route path="/video/:slug" element={<VideoDetailPage />} />
-              
-              <Route path="/login" element={<Navigate to="/admin/login" replace />} />
-              <Route path="/wp-admin" element={<Navigate to="/" replace />} />
-              <Route path="/dashboard" element={<Navigate to="/" replace />} />
-              <Route path="/panel" element={<Navigate to="/" replace />} />
+                {/* Direct dynamic routes for better SEO and speed */}
+                <Route path="/app/:slug" element={<AppDetails />} />
+                <Route path="/app/:slug/*" element={<AppDetails />} />
+                <Route path="/moreinfo/:slug" element={<GatewayPage />} />
+                <Route path="/moreinfo/:slug/*" element={<GatewayPage />} />
+                <Route path="/news/:slug" element={<NewsDetailPage />} />
+                <Route path="/blogs/:slug" element={<Navigate to="/" replace />} />
+                <Route path="/blog/:slug" element={<Navigate to="/" replace />} />
+                <Route path="/videos/:slug" element={<VideoDetailPage />} />
+                <Route path="/video/:slug" element={<VideoDetailPage />} />
+                
+                <Route path="/login" element={<Navigate to="/admin/login" replace />} />
+                <Route path="/wp-admin" element={<Navigate to="/" replace />} />
+                <Route path="/dashboard" element={<Navigate to="/" replace />} />
+                <Route path="/panel" element={<Navigate to="/" replace />} />
 
-              {/* THE MOST IMPORTANT ROUTE FOR GOOGLE INDEXING: ROOT SLUG MAPPING */}
-              <Route path="/:slug" element={<FallbackRouteMatcher />} />
-              
-              <Route path="*" element={<FallbackRouteMatcher />} />
-            </Routes>
+                {/* THE MOST IMPORTANT ROUTE FOR GOOGLE INDEXING: ROOT SLUG MAPPING */}
+                <Route path="/:slug" element={<FallbackRouteMatcher />} />
+                
+                <Route path="*" element={<FallbackRouteMatcher />} />
+              </Routes>
+            </Suspense>
           </ErrorBoundary>
         </div>
       </main>

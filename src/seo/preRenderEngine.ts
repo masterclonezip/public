@@ -11,7 +11,7 @@ function wrapWithLayout(bodyContent: string, settings: any): string {
     <div class="flex flex-col min-h-screen">
       <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:font-semibold focus:rounded-lg focus:shadow-lg focus:outline-none">Skip to main content</a>
       ${headerHtml}
-      <main id="main-content" tabindex="-1" class="flex-1 w-full max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-0 sm:py-3 pb-16 sm:pb-24 [overflow-x:clip] relative focus:outline-none">
+      <main id="main-content" tabindex="-1" class="flex-1 w-full max-w-7xl mx-auto px-2.5 xs:px-3 ml:px-4 sm:px-6 lg:px-8 py-0 sm:py-3 pb-16 sm:pb-24 [overflow-x:clip] relative focus:outline-none">
         <div class="w-full h-full">
           ${bodyContent}
         </div>

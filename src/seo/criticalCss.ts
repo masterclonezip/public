@@ -16,13 +16,18 @@ const CRITICAL_SHELL_RULES = `
   body{margin:0;min-height:100vh;background-color:inherit;color:inherit;overflow-x:clip}
   img,svg,video{display:block;max-width:100%;height:auto}
   a{color:inherit;text-decoration:inherit}
+  details>summary{list-style:none}
+  details>summary::-webkit-details-marker{display:none}
 }
 #root{min-height:100vh;display:flex;flex-direction:column}
 #root>div>header{position:sticky;top:0;z-index:50;height:3.5rem;display:flex;align-items:center;background-color:#ffffff}
 @media (min-width:640px){#root>div>header{height:4rem}}
 @media (prefers-color-scheme:dark){html:not(.light) #root>div>header{background-color:#090d16}}
 html.dark #root>div>header,html[data-theme="dark"] #root>div>header{background-color:#090d16}
-main#main-content{flex:1 1 0%;width:100%;max-width:80rem;margin-left:auto;margin-right:auto}
+main#main-content{flex:1 1 0%;width:100%;max-width:80rem;margin-left:auto;margin-right:auto;box-sizing:border-box}
+.aspect-square{aspect-ratio:1/1}
+.aspect-\\[9\\/16\\]{aspect-ratio:9/16}
+.aspect-\\[16\\/9\\]{aspect-ratio:16/9}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}
 .no-scrollbar::-webkit-scrollbar{display:none}
 .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}

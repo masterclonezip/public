@@ -102,7 +102,7 @@ export function PublicHeader() {
             : 'bg-white dark:bg-[#090d16] sm:bg-white/90 sm:dark:bg-[#090d16]/90 border-b border-black/5 dark:border-white/10'
         }`}
       >
-        <div className="w-full max-w-7xl px-2.5 sm:px-6 lg:px-8 mx-auto relative flex justify-between items-center gap-2">
+        <div className="w-full max-w-7xl px-2.5 xs:px-3 ml:px-4 sm:px-6 lg:px-8 mx-auto relative flex justify-between items-center gap-2">
           <Link to="/" onClick={triggerHaptic} className="flex items-center gap-2 sm:gap-3 group min-w-0">
             <div className="p-0 transition-transform group-hover:scale-[1.03] duration-300 shrink-0">
               {activeLogoSrc && logoErrorStage < 2 ? (

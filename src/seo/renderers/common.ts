@@ -41,7 +41,7 @@ export function renderHeader(settings: any): string {
     : '';
   return `
     <header class="sticky top-0 z-50 h-14 sm:h-16 flex items-center transition-shadow duration-200 bg-white dark:bg-[#090d16] sm:bg-white/90 sm:dark:bg-[#090d16]/90 border-b border-black/5 dark:border-white/10">
-      <div class="w-full max-w-7xl px-2.5 sm:px-6 lg:px-8 mx-auto relative flex justify-between items-center gap-2">
+      <div class="w-full max-w-7xl px-2.5 xs:px-3 ml:px-4 sm:px-6 lg:px-8 mx-auto relative flex justify-between items-center gap-2">
         <a href="/" class="flex items-center gap-2 sm:gap-3 group min-w-0" aria-label="${escapeHtml(siteTitle || 'Home')}">
           <div class="p-0 transition-transform group-hover:scale-[1.03] duration-300 shrink-0">
             ${logoUrl ? `<img src="${escapeHtml(optimizedLogo)}" width="40" height="40" loading="eager" fetchpriority="high" decoding="async" class="w-9 h-9 sm:w-10 sm:h-10 object-contain drop-shadow-sm" alt="${escapeHtml(siteTitle || 'Official')} Logo"/>` : `<div class="w-9 h-9 sm:w-10 sm:h-10 bg-blue-500 rounded-xl flex items-center justify-center text-white font-semibold text-sm sm:text-base">${escapeHtml((siteTitle || 'A').substring(0, 1).toUpperCase())}</div>`}
@@ -241,18 +241,27 @@ export function renderFooter(settings: any): string {
 
 export function renderTicker(settings: any): string {
   if (settings?.ticker_enabled === false || !getField(settings, 'ticker_text')) return '';
-  const tickerText = getField(settings, 'ticker_text');
+  const tickerText = escapeHtml(getField(settings, 'ticker_text'));
   return `
-    <div class="bg-transparent py-2.5 sm:py-3 overflow-hidden border-t border-black/5 dark:border-white/5 flex items-center relative z-[70] select-none pointer-events-none cv-auto" style="contain: paint">
-      <div class="bg-blue-500 w-2 h-2 rounded-full absolute left-4 z-20"></div>
-      <div class="flex whitespace-nowrap overflow-hidden pl-12 w-full relative">
-        <div class="animate-marquee whitespace-nowrap min-w-full font-medium text-[13px] sm:text-[14px] tracking-wide text-zinc-600 dark:text-zinc-400">
-          <span class="mx-10">${escapeHtml(tickerText)}</span>
-          <span class="mx-10">${escapeHtml(tickerText)}</span>
-          <span class="mx-10">${escapeHtml(tickerText)}</span>
-          <span class="mx-10">${escapeHtml(tickerText)}</span>
+    <div class="bg-transparent py-2.5 sm:py-3 overflow-hidden border-t border-black/5 dark:border-white/5 flex items-center relative z-10 select-none pointer-events-none cv-auto" style="contain: paint">
+      <div class="absolute left-0 top-0 bottom-0 w-10 bg-gradient-to-r from-[var(--bg-primary)] via-[var(--bg-primary)]/90 to-transparent z-20 flex items-center pl-3.5">
+        <span class="bg-blue-500 w-2 h-2 rounded-full shrink-0"></span>
+      </div>
+      <div class="flex whitespace-nowrap overflow-hidden pl-10 w-full relative">
+        <div class="animate-marquee flex shrink-0 font-medium text-[13px] sm:text-[14px] tracking-wide text-zinc-600 dark:text-zinc-400">
+          <div class="flex shrink-0 items-center">
+            <span class="mx-8">${tickerText}</span>
+            <span class="mx-8">${tickerText}</span>
+            <span class="mx-8">${tickerText}</span>
+          </div>
+          <div class="flex shrink-0 items-center" aria-hidden="true">
+            <span class="mx-8">${tickerText}</span>
+            <span class="mx-8">${tickerText}</span>
+            <span class="mx-8">${tickerText}</span>
+          </div>
         </div>
       </div>
+      <div class="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[var(--bg-primary)] to-transparent z-20"></div>
     </div>
   `;
 }

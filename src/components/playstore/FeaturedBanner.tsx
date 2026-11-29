@@ -2,7 +2,7 @@ import React from 'react';
 import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '../../lib/utilsPublic';
-import { getOptimizedImageUrl } from '../../seo/utils';
+import { getOptimizedImageUrl, getOptimizedImageSrcSet } from '../../seo/utils';
 import { preloadAppDetails } from '../../lib/preloadHelper';
 
 interface BannerProps {
@@ -109,7 +109,7 @@ export const FeaturedBanner = React.memo(({ items }: BannerProps) => {
   return (
     <div 
       ref={containerRef}
-      className="w-full relative px-0 sm:px-4 max-w-4xl mx-auto mb-3.5 sm:mb-5 group/carousel select-none"
+      className="w-full relative px-0 mb-3.5 ml:mb-4 sm:mb-6 group/carousel select-none"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
@@ -118,7 +118,7 @@ export const FeaturedBanner = React.memo(({ items }: BannerProps) => {
       onTouchCancel={handleTouchEnd}
       onClickCapture={handleClickCapture}
     >
-      <div className="w-full overflow-hidden rounded-2xl sm:rounded-[20px] shadow-sm sm:border border-zinc-100 dark:border-zinc-800/80 bg-zinc-900 relative h-[144px] xs:h-[156px] sm:h-[175px] md:h-[195px] touch-pan-y">
+      <div className="w-full overflow-hidden rounded-2xl ml:rounded-[20px] sm:rounded-[24px] shadow-sm border border-black/[0.08] dark:border-white/[0.1] bg-zinc-900 relative h-[152px] xxs:h-[162px] xs:h-[176px] ml:h-[192px] sm:h-[224px] md:h-[252px] lg:h-[272px] touch-pan-y">
         <div 
           className={cn(
             "flex h-full w-full",
@@ -145,11 +145,11 @@ export const FeaturedBanner = React.memo(({ items }: BannerProps) => {
                     loading={i === 0 ? "eager" : "lazy"}
                     decoding="async"
                     {...(i === 0 ? { fetchPriority: "high" as const } : { fetchPriority: "low" as const })}
-                    width={800}
-                    height={400}
-                    src={getOptimizedImageUrl(rawImage, 600)}
-                    srcSet={`${getOptimizedImageUrl(rawImage, 400)} 400w, ${getOptimizedImageUrl(rawImage, 600)} 600w, ${getOptimizedImageUrl(rawImage, 800)} 800w`}
-                    sizes="(max-width: 640px) 100vw, 800px"
+                    width={1024}
+                    height={420}
+                    src={getOptimizedImageUrl(rawImage, 800)}
+                    srcSet={getOptimizedImageSrcSet(rawImage, [480, 720, 1024, 1440]) || undefined}
+                    sizes="(max-width: 639px) 96vw, (max-width: 1279px) 94vw, 1216px"
                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 pointer-events-none"
                     alt={item.title || "Featured banner"}
                     onError={(e) => {
@@ -166,17 +166,17 @@ export const FeaturedBanner = React.memo(({ items }: BannerProps) => {
                 
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
                 
-                <div className="absolute inset-x-0 bottom-0 p-3.5 pb-6 sm:p-5 sm:pb-7 flex flex-col justify-end">
+                <div className="absolute inset-x-0 bottom-0 p-3.5 pb-6 ml:p-4 ml:pb-7 sm:p-5 sm:pb-8 flex flex-col justify-end">
                   <div className="flex items-center gap-1.5 mb-1.5 bg-black/45 px-2.5 py-0.5 rounded-full border border-white/15 w-fit">
                     <Sparkles className="w-3 h-3 text-yellow-400 fill-yellow-400" />
                     <span className="text-white text-[10px] font-bold uppercase tracking-wider">Featured</span>
                   </div>
                   <div>
-                    <h3 className="text-white text-base sm:text-lg md:text-xl font-black tracking-tight leading-snug mb-0.5 text-left line-clamp-1">
+                    <h3 className="text-white text-[15px] xs:text-base ml:text-lg sm:text-xl md:text-2xl font-black tracking-tight leading-snug mb-0.5 text-left line-clamp-1">
                       {item.title}
                     </h3>
                     {item.subtitle && (
-                      <p className="text-white/85 text-xs font-medium leading-tight line-clamp-1 text-left">
+                      <p className="text-white/85 text-[11px] xs:text-xs sm:text-sm font-medium leading-tight line-clamp-1 text-left">
                         {item.subtitle}
                       </p>
                     )}
@@ -226,7 +226,7 @@ export const FeaturedBanner = React.memo(({ items }: BannerProps) => {
           <button
             type="button"
             onClick={handlePrev}
-            className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-black/45 hover:bg-black/65 border border-white/15 text-white opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-200 focus:outline-none cursor-pointer hidden md:flex"
+            className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-black/45 hover:bg-black/65 border border-white/15 text-white opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-200 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white cursor-pointer hidden md:flex"
             aria-label="Previous slide"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -234,7 +234,7 @@ export const FeaturedBanner = React.memo(({ items }: BannerProps) => {
           <button
             type="button"
             onClick={handleNext}
-            className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-black/45 hover:bg-black/65 border border-white/15 text-white opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-200 focus:outline-none cursor-pointer hidden md:flex"
+            className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-black/45 hover:bg-black/65 border border-white/15 text-white opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-200 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white cursor-pointer hidden md:flex"
             aria-label="Next slide"
           >
             <ChevronRight className="w-4 h-4" />

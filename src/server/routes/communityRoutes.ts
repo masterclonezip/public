@@ -492,6 +492,27 @@ communityRouter.get('/api/v1/public/community/reviews', async (req, res) => {
       );
     });
 
+    if (
+      matching.length === 0 &&
+      process.env.NODE_ENV !== 'production' &&
+      !process.env.CF_PAGES &&
+      !process.env.VERCEL
+    ) {
+      try {
+        const previewSeedPath = path.join(process.cwd(), '.data', 'aistudioPreviewSeed.json');
+        if (fs.existsSync(previewSeedPath)) {
+          const seed = JSON.parse(fs.readFileSync(previewSeedPath, 'utf8'));
+          const pMap = seed?.previewReviews || {};
+          const keySlug = appSlug.toLowerCase();
+          const keyId = appId.toLowerCase();
+          const seedList = pMap[keySlug] || pMap[keyId] || [];
+          if (Array.isArray(seedList) && seedList.length > 0) {
+            matching = seedList.map((r: any) => ({ ...r }));
+          }
+        }
+      } catch (_) {}
+    }
+
     if (filter === 'positive') {
       matching = matching.filter(r => Number(r.rating) >= 4);
     } else if (filter === 'critical') {
@@ -547,6 +568,28 @@ communityRouter.get('/api/v1/public/community/stats/:appId', async (req, res) =>
           starCounts: stat.starCounts || { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 }
         }
       });
+    }
+
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      !process.env.CF_PAGES &&
+      !process.env.VERCEL
+    ) {
+      try {
+        const previewSeedPath = path.join(process.cwd(), '.data', 'aistudioPreviewSeed.json');
+        if (fs.existsSync(previewSeedPath)) {
+          const seed = JSON.parse(fs.readFileSync(previewSeedPath, 'utf8'));
+          const pStats = seed?.previewStats || {};
+          const key = rawId.toLowerCase();
+          const hit = pStats[key];
+          if (hit) {
+            return res.json({
+              success: true,
+              stats: hit
+            });
+          }
+        }
+      } catch (_) {}
     }
 
     res.json({

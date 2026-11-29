@@ -278,6 +278,16 @@ publicApiRouter.get('/api/v1/public/backup-data', async (req, res) => {
 publicApiRouter.get('/api/v1/public/backup-data-full', async (req, res) => {
   try {
     const data = await fetchStoreData();
+    if ((data as any)?._isAiStudioPreviewSeed) {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({
+        apps: [],
+        settings: {},
+        news: [],
+        videos: [],
+        reviews: []
+      });
+    }
     const staticApps = (staticData as any)?.apps || (staticData as any)?.mockApps || [];
     const sourceApps = (Array.isArray(data?.apps) && data.apps.length > 0) ? data.apps : staticApps;
     const rawApps = sourceApps.filter((a: any) => a && a.sync_to_public !== false);

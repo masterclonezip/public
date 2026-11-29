@@ -464,7 +464,7 @@ export default function AppDetails() {
   const primaryNewsSlug = relatedNewsArticles.length > 0 ? (relatedNewsArticles[0]?.slug || relatedNewsArticles[0]?.id) : undefined;
 
   return (
-    <div className="w-full">
+    <div className="w-full max-w-5xl mx-auto">
       {shareToast && (
         <div
           role="status"
@@ -527,7 +527,7 @@ export default function AppDetails() {
       {relatedNewsArticles.length > 0 && (
         <aside data-nosnippet aria-labelledby="app-related-news-heading" className="px-0 sm:px-4 md:px-6 mb-6 xs:mb-8 text-left">
           <div className="py-5 border-t border-black/5 dark:border-white/5">
-            <h2 id="app-related-news-heading" className="text-base xs:text-lg font-bold text-zinc-900 dark:text-zinc-100 mb-3">
+            <h2 id="app-related-news-heading" className="text-base xs:text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight mb-3">
               Related News &amp; Updates
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

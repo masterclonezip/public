@@ -18,7 +18,7 @@ export function YouTubePlayer({ videoUrl }: { videoUrl: string }) {
 
   if (isPlaying) {
     return (
-      <div className="flex-none w-[180px] sm:w-[250px] aspect-[16/9] rounded-xl overflow-hidden snap-center bg-black shadow-sm border border-black/5 dark:border-white/10">
+      <div className="flex-none w-[200px] xs:w-[228px] ml:w-[252px] sm:w-[296px] md:w-[324px] aspect-[16/9] rounded-xl ml:rounded-[14px] sm:rounded-2xl overflow-hidden snap-center bg-black shadow-sm border border-black/[0.08] dark:border-white/[0.12]">
         <iframe
           src={`https://www.youtube.com/embed/${videoId}?autoplay=1`}
           title="YouTube video player"
@@ -36,14 +36,14 @@ export function YouTubePlayer({ videoUrl }: { videoUrl: string }) {
       type="button"
       onClick={() => setIsPlaying(true)}
       aria-label="Play video"
-      className="flex-none w-[180px] sm:w-[250px] aspect-[16/9] rounded-xl overflow-hidden snap-center bg-zinc-100 dark:bg-zinc-800 shadow-sm border border-black/5 dark:border-white/10 cursor-pointer relative group flex items-center justify-center text-left"
+      className="flex-none w-[200px] xs:w-[228px] ml:w-[252px] sm:w-[296px] md:w-[324px] aspect-[16/9] rounded-xl ml:rounded-[14px] sm:rounded-2xl overflow-hidden snap-center bg-zinc-100 dark:bg-zinc-800 shadow-sm border border-black/[0.08] dark:border-white/[0.12] cursor-pointer relative group flex items-center justify-center text-left"
     >
       <img 
         src={thumbnailUrl} 
         alt="Video thumbnail" 
         loading="lazy"
-        width={250}
-        height={140}
+        width={324}
+        height={182}
         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
       />
       <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/45 transition-colors">

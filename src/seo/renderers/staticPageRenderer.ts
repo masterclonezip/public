@@ -1,4 +1,4 @@
-import { getField, optimizeImageUrl } from '../utils';
+import { getField, optimizeImageUrl, cleanFaqQuestion } from '../utils';
 import {
   DEFAULT_DISCLAIMER_HTML,
   DEFAULT_ETHICS_HTML,
@@ -280,37 +280,49 @@ export function renderFaqPage(settings: any): string {
         </a>
       </div>
       <div class="animate-fade-in">
-        <div class="flex items-center gap-3 pb-3 sm:pb-4 mb-4 sm:mb-6 border-b border-zinc-200/80 dark:border-zinc-800/80">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>
+        <div class="flex items-center justify-between gap-3 pb-3 sm:pb-4 mb-4 sm:mb-6 border-b border-zinc-200/80 dark:border-zinc-800/80">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>
+            </div>
+            <div class="min-w-0">
+              <h1 class="text-xl xs:text-2xl sm:text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">
+                Frequently Asked Questions
+              </h1>
+              <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
+                Everything you need to know about app downloads and verification.
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 class="text-xl xs:text-2xl sm:text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">
-              Frequently Asked Questions
-            </h1>
-            <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Everything you need to know about app downloads and verification.
-            </p>
+          ${siteFaqs.length > 0 ? `<span class="hidden xs:inline-block text-xs font-semibold text-zinc-500 dark:text-zinc-400 tabular-nums shrink-0">${siteFaqs.length} ${siteFaqs.length === 1 ? 'Question' : 'Questions'}</span>` : ''}
+        </div>
+        ${siteFaqs.length > 0 ? `
+          <div class="rounded-xl sm:rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/50 divide-y divide-zinc-200/70 dark:divide-zinc-800/80 overflow-hidden shadow-2xs">
+            ${siteFaqs.map((faq: any, idx: number) => {
+              const numLabel = String(idx + 1).padStart(2, '0');
+              return `
+                <details class="group open:bg-zinc-50/60 dark:open:bg-zinc-900/80 transition-colors duration-200"${idx === 0 ? ' open' : ''}>
+                  <summary class="list-none [&::-webkit-details-marker]:hidden w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 min-h-[52px] sm:min-h-[56px] text-left cursor-pointer select-none focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 hover:bg-zinc-50/80 dark:hover:bg-white/[0.02] transition-colors">
+                    <h2 class="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1 m-0">
+                      <span class="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 group-open:bg-blue-50 dark:group-open:bg-blue-900/40 group-open:text-blue-600 dark:group-open:text-blue-400 text-[11px] font-bold tabular-nums shrink-0 mt-0.5 transition-colors">${numLabel}</span>
+                      <span class="text-[14.5px] sm:text-[16.5px] font-semibold text-zinc-900 dark:text-zinc-100 leading-snug break-words">${escapeHtml(cleanFaqQuestion(faq.question))}</span>
+                    </h2>
+                    <span aria-hidden="true" class="w-7 h-7 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 flex items-center justify-center shrink-0 group-open:rotate-180 group-open:bg-blue-50 dark:group-open:bg-blue-900/40 group-open:text-blue-600 dark:group-open:text-blue-400 transition-transform duration-200">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                    </span>
+                  </summary>
+                  <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-1 sm:pl-[56px] text-[14px] sm:text-[15.5px] text-zinc-700 dark:text-zinc-300 leading-[1.7] select-text">
+                    <div class="rich-html-boundary open-page-body prose prose-zinc dark:prose-invert prose-sm sm:prose-base max-w-none w-full break-words whitespace-normal text-[14px] sm:text-[15.5px]">${sanitizeHtml(faq.answer)}</div>
+                  </div>
+                </details>
+              `;
+            }).join('')}
           </div>
-        </div>
-        <div class="space-y-3 sm:space-y-4">
-          ${siteFaqs.map((faq: any) => `
-            <details class="group rounded-xl sm:rounded-2xl border transition-colors duration-200 overflow-hidden bg-transparent border-zinc-200/80 dark:border-zinc-800/80 open:border-blue-500/30 dark:open:border-blue-500/30" open>
-              <summary class="list-none [&::-webkit-details-marker]:hidden w-full min-h-[52px] text-left p-4 sm:p-5 flex items-center justify-between gap-3 cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 select-none">
-                <h2 class="text-[15px] sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 flex items-start gap-2.5">
-                  <span class="text-blue-600 dark:text-blue-400 font-extrabold shrink-0 select-none">Q.</span>
-                  <span class="leading-snug">${escapeHtml(faq.question)}</span>
-                </h2>
-                <div class="p-1 rounded-lg transition-transform duration-200 shrink-0 text-zinc-400 dark:text-zinc-500 group-open:rotate-180 group-open:text-blue-600 group-open:dark:text-blue-400">
-                  <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
-                </div>
-              </summary>
-              <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-2 border-t border-zinc-200/60 dark:border-zinc-800/60 text-[15px] sm:text-base text-zinc-700 dark:text-zinc-300 leading-[1.7]">
-                <div class="rich-html-boundary open-page-body prose prose-zinc dark:prose-invert prose-sm sm:prose-base max-w-none w-full break-words whitespace-normal text-[15px] sm:text-base">${sanitizeHtml(faq.answer)}</div>
-              </div>
-            </details>
-          `).join('')}
-        </div>
+        ` : `
+          <div class="py-10 text-center text-sm text-zinc-500 dark:text-zinc-400 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-2xl">
+            No frequently asked questions available yet.
+          </div>
+        `}
       </div>
     </div>
   `;

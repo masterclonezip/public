@@ -86,7 +86,7 @@ export default function AppAboutSection({ app, isFetching }: AppAboutSectionProp
               <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <h2 id="app-overview-heading" className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">
+              <h2 id="app-overview-heading" className="text-base xs:text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">
                 About this app
               </h2>
               <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
@@ -97,7 +97,7 @@ export default function AppAboutSection({ app, isFetching }: AppAboutSectionProp
         </div>
 
         {/* Content Body */}
-        <div onClick={handleHtmlClick} className="space-y-4 xs:space-y-5 sm:space-y-6">
+        <div onClick={handleHtmlClick} className="space-y-4 xs:space-y-5 sm:space-y-6 select-text">
             
             {sanitizedAdminBoxHtml && (
               <div className="bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 rounded-xl p-3 sm:p-4 shadow-xs">

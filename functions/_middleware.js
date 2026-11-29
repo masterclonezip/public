@@ -504,7 +504,7 @@ export async function onRequest(context) {
         text = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${canonicalOrigin}/developers</loc><lastmod>${latestDate}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>\n</urlset>`;
         status = 200;
       } else if (lowerPath === '/robots.txt') {
-        text = `User-agent: *\nAllow: /\nAllow: /api/v1/public/\nDisallow: /api/\nDisallow: /admin/\nDisallow: /login/\nDisallow: /masterworld/\nDisallow: /moreinfo/\nDisallow: /moreinfo/*\nSitemap: ${canonicalOrigin}/sitemap.xml\nSitemap: ${canonicalOrigin}/sitemap-apps.xml\nSitemap: ${canonicalOrigin}/sitemap-news.xml\nSitemap: ${canonicalOrigin}/sitemap-static.xml\nSitemap: ${canonicalOrigin}/sitemap-videos.xml\nSitemap: ${canonicalOrigin}/sitemap-developers.xml\n`;
+        text = `User-agent: *\nAllow: /\nAllow: /api/v1/public/\nDisallow: /api/\nDisallow: /admin/\nDisallow: /login/\nDisallow: /moreinfo/\nDisallow: /moreinfo/*\nDisallow: /safety\nDisallow: /safety-status\nSitemap: ${canonicalOrigin}/sitemap.xml\nSitemap: ${canonicalOrigin}/sitemap-apps.xml\nSitemap: ${canonicalOrigin}/sitemap-news.xml\nSitemap: ${canonicalOrigin}/sitemap-static.xml\nSitemap: ${canonicalOrigin}/sitemap-videos.xml\nSitemap: ${canonicalOrigin}/sitemap-developers.xml\n`;
         contentTypeHeader = 'text/plain; charset=utf-8';
         status = 200;
       }
@@ -692,6 +692,20 @@ export async function onRequest(context) {
       status: response.status,
       statusText: response.statusText,
       headers
+    });
+  }
+
+  // 4. Enforce strict noindex & no-store headers on real HTTP 404 responses (dist/404.html)
+  if (response.status === 404 && contentType.includes('text/html')) {
+    const notFoundHeaders = new Headers(response.headers);
+    notFoundHeaders.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    notFoundHeaders.set('CDN-Cache-Control', 'no-store');
+    notFoundHeaders.set('Cloudflare-CDN-Cache-Control', 'no-store');
+    notFoundHeaders.set('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
+    return new Response(response.body, {
+      status: 404,
+      statusText: 'Not Found',
+      headers: notFoundHeaders
     });
   }
 
