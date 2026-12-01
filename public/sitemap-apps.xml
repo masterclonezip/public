@@ -1,6 +1,56 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
+    <loc>https://yonoappdex.com/app/jaiho-777</loc>
+    <lastmod>2026-12-01T13:09:52+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794418577/ivixwkpzyiyh65ynjht5.png</image:loc>
+      <image:title>JAIHO 777</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://yonoappdex.com/app/jaiho-91</loc>
+    <lastmod>2026-12-01T13:09:30+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793942036/l2ez61vhexwqjtbk7yus.webp</image:loc>
+      <image:title>JAIHO 91</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://yonoappdex.com/app/jeet-spin</loc>
+    <lastmod>2026-12-01T13:09:24+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794328786/rgq6utau4hjyjpdtzgig.png</image:loc>
+      <image:title>JEET SPIN</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://yonoappdex.com/app/joy-rummy</loc>
+    <lastmod>2026-12-01T13:09:13+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793910225/eztvlhqkpxuk5frbtsp0.webp</image:loc>
+      <image:title>JOY RUMMY</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://yonoappdex.com/app/diwa-777</loc>
+    <lastmod>2026-12-01T13:09:04+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794334898/jjpgzbibh3m8ambfcxdo.webp</image:loc>
+      <image:title>DIWA 777</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://yonoappdex.com/app/best-rummy</loc>
     <lastmod>2026-12-01T13:05:50+00:00</lastmod>
     <changefreq>weekly</changefreq>
@@ -58,16 +108,6 @@
     <image:image>
       <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1795887881/uy1gndzxunsmx5ufuypr.png</image:loc>
       <image:title>SPIN CRUSH</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://yonoappdex.com/app/joy-rummy</loc>
-    <lastmod>2026-11-28T18:12:35+00:00</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793910225/eztvlhqkpxuk5frbtsp0.webp</image:loc>
-      <image:title>JOY RUMMY</image:title>
     </image:image>
   </url>
   <url>
@@ -131,16 +171,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://yonoappdex.com/app/jeet-spin</loc>
-    <lastmod>2026-11-16T18:18:15+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794328786/rgq6utau4hjyjpdtzgig.png</image:loc>
-      <image:title>JEET SPIN</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://yonoappdex.com/app/top-rummy</loc>
     <lastmod>2026-11-16T17:50:47+00:00</lastmod>
     <changefreq>weekly</changefreq>
@@ -178,26 +208,6 @@
     <image:image>
       <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794325341/vqkrxtnokavfpz33ao7c.webp</image:loc>
       <image:title>ABC RUMMY</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://yonoappdex.com/app/jaiho-777</loc>
-    <lastmod>2026-11-16T17:29:13+00:00</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794418577/ivixwkpzyiyh65ynjht5.png</image:loc>
-      <image:title>JAIHO 777</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://yonoappdex.com/app/diwa-777</loc>
-    <lastmod>2026-11-15T11:37:43+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794334898/jjpgzbibh3m8ambfcxdo.webp</image:loc>
-      <image:title>DIWA 777</image:title>
     </image:image>
   </url>
   <url>
@@ -438,16 +448,6 @@
     <image:image>
       <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793618959/epskuazwjo5fuug7m6hx.webp</image:loc>
       <image:title>MAHA GAMES</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://yonoappdex.com/app/jaiho-91</loc>
-    <lastmod>2026-11-09T15:38:06+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793942036/l2ez61vhexwqjtbk7yus.webp</image:loc>
-      <image:title>JAIHO 91</image:title>
     </image:image>
   </url>
   <url>
