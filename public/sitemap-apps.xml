@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
+    <loc>https://yonoappdex.com/app/best-rummy</loc>
+    <lastmod>2026-12-01T13:05:50+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794329705/ywjwicdneyl9t5l4pxwn.png</image:loc>
+      <image:title>BEST RUMMY</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://yonoappdex.com/app/spin-dost</loc>
-    <lastmod>2026-12-01T12:56:47+00:00</lastmod>
+    <lastmod>2026-12-01T13:05:30+00:00</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -258,16 +268,6 @@
     <image:image>
       <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794040947/rj2x5dtvn0qsk1ict895.webp</image:loc>
       <image:title>BINGO 101</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://yonoappdex.com/app/best-rummy</loc>
-    <lastmod>2026-11-11T13:45:54+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794329705/ywjwicdneyl9t5l4pxwn.png</image:loc>
-      <image:title>BEST RUMMY</image:title>
     </image:image>
   </url>
   <url>
