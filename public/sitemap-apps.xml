@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
+    <loc>https://yonoappdex.com/app/jaiho-91</loc>
+    <lastmod>2026-12-19T03:00:38+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793942036/l2ez61vhexwqjtbk7yus.webp</image:loc>
+      <image:title>JAIHO 91</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://yonoappdex.com/app/spin-dost</loc>
     <lastmod>2026-12-15T18:19:45+00:00</lastmod>
     <changefreq>daily</changefreq>
@@ -8,16 +18,6 @@
     <image:image>
       <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1796129317/ifzwtimqaltxdal1govu.webp</image:loc>
       <image:title>SPIN DOST</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://yonoappdex.com/app/jaiho-91</loc>
-    <lastmod>2026-12-15T18:00:23+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793942036/l2ez61vhexwqjtbk7yus.webp</image:loc>
-      <image:title>JAIHO 91</image:title>
     </image:image>
   </url>
   <url>
