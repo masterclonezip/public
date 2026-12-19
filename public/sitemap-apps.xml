@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
+    <loc>https://yonoappdex.com/app/yono-rummy</loc>
+    <lastmod>2026-12-19T16:31:53+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793985566/cff8xpqmygsjqnl2epgs.png</image:loc>
+      <image:title>YONO RUMMY</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://yonoappdex.com/app/jaiho-91</loc>
     <lastmod>2026-12-19T03:00:38+00:00</lastmod>
     <changefreq>weekly</changefreq>
@@ -528,16 +538,6 @@
     <image:image>
       <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793601579/inl1rn1gsuffv8cafixu.webp</image:loc>
       <image:title>JAIHO PLAY</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://yonoappdex.com/app/yono-rummy</loc>
-    <lastmod>2026-11-06T17:21:56+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793985566/cff8xpqmygsjqnl2epgs.png</image:loc>
-      <image:title>YONO RUMMY</image:title>
     </image:image>
   </url>
   <url>
