@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
+    <loc>https://yonoappdex.com/app/maha-games</loc>
+    <lastmod>2026-12-20T18:37:13+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793618959/epskuazwjo5fuug7m6hx.webp</image:loc>
+      <image:title>MAHA GAMES</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://yonoappdex.com/app/jaiho-91</loc>
     <lastmod>2026-12-20T18:11:35+00:00</lastmod>
     <changefreq>weekly</changefreq>
@@ -458,16 +468,6 @@
     <image:image>
       <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793941958/jwhfcn4oegifwmsj6ryp.webp</image:loc>
       <image:title>YONO SLOTS</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://yonoappdex.com/app/maha-games</loc>
-    <lastmod>2026-11-09T15:40:15+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793618959/epskuazwjo5fuug7m6hx.webp</image:loc>
-      <image:title>MAHA GAMES</image:title>
     </image:image>
   </url>
   <url>
