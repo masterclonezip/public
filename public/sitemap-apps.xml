@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
+    <loc>https://yonoappdex.com/app/rummy-ludo</loc>
+    <lastmod>2026-12-24T20:53:22+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794040299/plpmvaezoavjlbqjrft2.webp</image:loc>
+      <image:title>RUMMY LUDO</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://yonoappdex.com/app/rummy-888</loc>
     <lastmod>2026-12-24T16:42:00+00:00</lastmod>
     <changefreq>weekly</changefreq>
@@ -518,16 +528,6 @@
     <image:image>
       <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793911740/zwhzecv1dxcemha4veqf.webp</image:loc>
       <image:title>SHARE SLOTS</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://yonoappdex.com/app/rummy-ludo</loc>
-    <lastmod>2026-11-07T08:35:56+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794040299/plpmvaezoavjlbqjrft2.webp</image:loc>
-      <image:title>RUMMY LUDO</image:title>
     </image:image>
   </url>
   <url>
