@@ -1,6 +1,46 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
+    <loc>https://yonoappdex.com/app/rummy-91</loc>
+    <lastmod>2026-12-27T20:53:13+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793605286/j0t6h8w7dgcb03njgsnc.webp</image:loc>
+      <image:title>RUMMY 91</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://yonoappdex.com/app/spin-winner</loc>
+    <lastmod>2026-12-27T20:51:08+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793598636/yxihfx2fq1q2g3rzqn03.png</image:loc>
+      <image:title>SPIN WINNER</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://yonoappdex.com/app/gold-rummy</loc>
+    <lastmod>2026-12-27T20:48:33+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793909867/nyllw2ovro09ly7rkdgo.png</image:loc>
+      <image:title>GOLD RUMMY</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://yonoappdex.com/app/win-rummy</loc>
+    <lastmod>2026-12-27T20:46:41+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794418179/jlur1sibwqwecs43doqc.webp</image:loc>
+      <image:title>WIN RUMMY</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://yonoappdex.com/app/yono-rummy</loc>
     <lastmod>2026-12-27T17:49:40+00:00</lastmod>
     <changefreq>weekly</changefreq>
@@ -21,16 +61,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://yonoappdex.com/app/gold-rummy</loc>
-    <lastmod>2026-12-27T16:34:38+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793909867/nyllw2ovro09ly7rkdgo.png</image:loc>
-      <image:title>GOLD RUMMY</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://yonoappdex.com/app/joy-rummy</loc>
     <lastmod>2026-12-27T16:29:52+00:00</lastmod>
     <changefreq>weekly</changefreq>
@@ -38,16 +68,6 @@
     <image:image>
       <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793910225/eztvlhqkpxuk5frbtsp0.webp</image:loc>
       <image:title>JOY RUMMY</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://yonoappdex.com/app/win-rummy</loc>
-    <lastmod>2026-12-27T16:27:30+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794418179/jlur1sibwqwecs43doqc.webp</image:loc>
-      <image:title>WIN RUMMY</image:title>
     </image:image>
   </url>
   <url>
@@ -431,16 +451,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://yonoappdex.com/app/spin-winner</loc>
-    <lastmod>2026-11-09T16:05:28+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793598636/yxihfx2fq1q2g3rzqn03.png</image:loc>
-      <image:title>SPIN WINNER</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://yonoappdex.com/app/rummy-77</loc>
     <lastmod>2026-11-09T16:02:34+00:00</lastmod>
     <changefreq>weekly</changefreq>
@@ -488,16 +498,6 @@
     <image:image>
       <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793604973/pw3qzwjgynklgorwkmgv.webp</image:loc>
       <image:title>OK RUMMY</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://yonoappdex.com/app/rummy-91</loc>
-    <lastmod>2026-11-09T15:47:45+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793605286/j0t6h8w7dgcb03njgsnc.webp</image:loc>
-      <image:title>RUMMY 91</image:title>
     </image:image>
   </url>
   <url>
