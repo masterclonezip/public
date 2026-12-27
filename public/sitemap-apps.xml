@@ -1,6 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
+    <loc>https://yonoappdex.com/app/yono-rummy</loc>
+    <lastmod>2026-12-27T17:49:40+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793985566/cff8xpqmygsjqnl2epgs.png</image:loc>
+      <image:title>YONO RUMMY</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://yonoappdex.com/app/1-2-3-rummy</loc>
+    <lastmod>2026-12-27T17:17:38+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794851369/ultmvahm81mtaqoayekg.png</image:loc>
+      <image:title>1 2 3 RUMMY</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://yonoappdex.com/app/gold-rummy</loc>
     <lastmod>2026-12-27T16:34:38+00:00</lastmod>
     <changefreq>weekly</changefreq>
@@ -151,16 +171,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://yonoappdex.com/app/yono-rummy</loc>
-    <lastmod>2026-12-22T21:48:05+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1793985566/cff8xpqmygsjqnl2epgs.png</image:loc>
-      <image:title>YONO RUMMY</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://yonoappdex.com/app/maha-games</loc>
     <lastmod>2026-12-22T18:03:58+00:00</lastmod>
     <changefreq>weekly</changefreq>
@@ -258,16 +268,6 @@
     <image:image>
       <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794851125/enhkduij8r86cs7fmgc6.png</image:loc>
       <image:title>SPIN RUMMY</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://yonoappdex.com/app/1-2-3-rummy</loc>
-    <lastmod>2026-11-24T17:43:47+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794851369/ultmvahm81mtaqoayekg.png</image:loc>
-      <image:title>1 2 3 RUMMY</image:title>
     </image:image>
   </url>
   <url>
