@@ -1,6 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
+    <loc>https://yonoappdex.com/app/jeet-spin</loc>
+    <lastmod>2026-12-28T16:58:54+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794328786/rgq6utau4hjyjpdtzgig.png</image:loc>
+      <image:title>JEET SPIN</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://yonoappdex.com/app/top-rummy</loc>
+    <lastmod>2026-12-27T21:20:11+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794851446/l1g6xt0c6f8ddun3cwbp.png</image:loc>
+      <image:title>TOP RUMMY</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://yonoappdex.com/app/saga-slots</loc>
+    <lastmod>2026-12-27T21:19:51+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794851169/kv3r8lev0axvlgzyhtti.png</image:loc>
+      <image:title>SAGA SLOTS</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://yonoappdex.com/app/rummy-91</loc>
     <lastmod>2026-12-27T20:53:13+00:00</lastmod>
     <changefreq>weekly</changefreq>
@@ -201,16 +231,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://yonoappdex.com/app/jeet-spin</loc>
-    <lastmod>2026-12-01T13:09:24+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794328786/rgq6utau4hjyjpdtzgig.png</image:loc>
-      <image:title>JEET SPIN</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://yonoappdex.com/app/diwa-777</loc>
     <lastmod>2026-12-01T13:09:04+00:00</lastmod>
     <changefreq>weekly</changefreq>
@@ -298,26 +318,6 @@
     <image:image>
       <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794492175/itb4vqa7tsqnk2dshyem.png</image:loc>
       <image:title>HINDI 777</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://yonoappdex.com/app/top-rummy</loc>
-    <lastmod>2026-11-16T17:50:47+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794851446/l1g6xt0c6f8ddun3cwbp.png</image:loc>
-      <image:title>TOP RUMMY</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://yonoappdex.com/app/saga-slots</loc>
-    <lastmod>2026-11-16T17:46:28+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/potup3yi/image/upload/f_auto,q_auto,w_800/v1794851169/kv3r8lev0axvlgzyhtti.png</image:loc>
-      <image:title>SAGA SLOTS</image:title>
     </image:image>
   </url>
   <url>
